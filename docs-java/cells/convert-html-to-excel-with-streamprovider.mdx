@@ -1,0 +1,139 @@
+---
+title: "Load Html to Excel with StreamProvider"
+sidebar_label: "Load Html to Excel with StreamProvider"
+sidebar_key: "java-cells-convert-html-to-excel-with-streamprovider"
+sidebar_position: 100
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/cells/java"
+source_path: "cells/java/convert-html-to-excel-with-streamprovider.html"
+source_commit: ""
+source_sha256: "584096b52e705838b0d74265272ca9a89992b637acb882fcb70e77c656dc455b"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/cells/java/convert-html-to-excel-with-streamprovider/"
+source_snapshot_sha256: "0c3f5928a8db9f5b1e7d0a20a9174af91b0067cb21fe46e6360f66e9e492c48a"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+:::info
+When loading html which contains external resources, we offen face the following two issues:
+
+1. When the html stream is loaded, the images and external resources referenced by the html file cannot be obtained through relative paths.
+2. External resource paths referenced in html files need to be mapped.
+
+This article explains how to implement <a href="https://reference.aspose.com/cells/java/com.aspose.cells/IStreamProvider" target="_blank" rel="nofollow noopener noreferrer">**IStreamProvider**</a> interface for setting the <a href="https://reference.aspose.com/cells/java/com.aspose.cells/htmlloadoptions#setStreamProvider-com.aspose.cells.IStreamProvider-" target="_blank" rel="nofollow noopener noreferrer">**HtmlLoadOptions.StreamProvider**</a> property. By implementing this interface, you will be able to load external resources during loading Html streams or these external resources are relative.
+:::
+
+This is the main code showing the usage of <a href="https://reference.aspose.com/cells/java/com.aspose.cells/htmlloadoptions#setStreamProvider-com.aspose.cells.IStreamProvider-" target="_blank" rel="nofollow noopener noreferrer">**HtmlLoadOptions.StreamProvider**</a>
+
+```java
+import java.io.FileInputStream;
+
+class HtmlAttachedStreamProvider implements IStreamProvider
+{
+    static boolean IsHRef(String picPath)
+    {
+        //This handles http://,https:// file:// and probably ftp://.
+        if (picPath.startsWith("http://")
+            || picPath.startsWith("https://")
+            || picPath.startsWith("file://")
+            || picPath.startsWith("ftp://"))
+        {
+            return true;
+        }
+        return false;
+    }
+    static InputStream GetInputStream(String fileName)
+    {
+    	java.io.File f = new java.io.File(fileName);
+        if(!f.exists() || !f.isFile())
+        {
+            return null;
+        }
+        FileInputStream fis = null;
+        try
+        {
+           return fis = new FileInputStream(f);
+        }catch(Exception e)
+        {
+        	return null;
+        }
+    }
+    public void initStream(StreamProviderOptions options)
+    {
+    	try
+    	{ 
+    		
+    		String absolutePath = null;
+    		String oldPath = options.getDefaultPath();
+    		if(oldPath.equals("/Files/Image1.png"))
+        		 { 
+                absolutePath = "G1.png";
+        		 }
+    		else if(oldPath.equals("/Files/image2.png"))
+                absolutePath = "E1.png";
+            else if(oldPath.equals(https://www.aspose.com/templates/aspose/img/products/cells/aspose_cells-for-net.svg"))
+                absolutePath = "F1.png";
+             
+
+       
+        if(absolutePath == null)
+        {
+            if(IsHRef(options.getDefaultPath()))
+            {
+               //get stream from path.
+            }
+            else 
+            {
+                options.setInputStream(GetInputStream(options.getDefaultPath()));
+            }
+            return;
+        }
+        options.setInputStream(GetInputStream(absolutePath));
+    		
+    	}catch(Exception e)
+    	{
+    		
+    	}
+      
+
+    }
+
+    public void closeStream(StreamProviderOptions options)
+    {
+    	try
+    	{
+    		 if(options.getStream() != null)
+    	        {
+
+    	            options.getStream().close();
+    	        }
+    	}catch(Exception e)
+    	{
+    		
+    	}
+       
+
+    }
+}
+public static void main(String[] args)throws Exception{
+    
+    // For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-.NET
+        HtmlAttachedStreamProvider attachedStreamProvider = new HtmlAttachedStreamProvider();
+        HtmlLoadOptions options = new HtmlLoadOptions();
+        options.setStreamProvider(attachedStreamProvider);
+        Workbook workbook = new Workbook( "html1.html", options);
+
+        workbook.save("book1.xlsx");
+    
+}
+```

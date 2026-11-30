@@ -1,0 +1,110 @@
+---
+title: "How to Run Aspose.Cells for Java in Docker"
+sidebar_label: "How to Run Aspose.Cells for Java in Docker"
+sidebar_key: "java-cells-how-to-run-aspose-cells-in-docker"
+sidebar_position: 100
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/cells/java"
+source_path: "cells/java/how-to-run-aspose-cells-in-docker.html"
+source_commit: ""
+source_sha256: "0279ff67ddd0f928b726a966006f90460bdec582c2fb237ac00697e39f014811"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/cells/java/how-to-run-aspose-cells-in-docker/"
+source_snapshot_sha256: "11aed267c75d0a119b7b5c60b63b51d482401f9b99397e0d119c2085d373f4f1"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+Microservices, in conjunction with containerization, **makes** it possible to easily combine technologies. Docker allows you to easily integrate Aspose.Cells functionality into your application, regardless of the technology in your development stack.
+
+In case you are targeting microservices, or if the main technology in your stack is not .NET, C++ **or** Java, but you need Aspose.Cells functionality, or if you already use Docker in your stack, then you may be interested in utilizing Aspose.Cells for Java in a Docker container.
+
+## Prerequisites {#prerequisites}
+
+- Docker must be installed on your system.
+
+## Create a Java Application {#create-a-java-application}
+
+In this example, you create a Java application that makes a simple xlsx file, saves it and reads it. The application can then be built and run in Docker.
+
+### Creating the Java Application {#creating-the-java-application}
+
+Create the Java Application in Eclipse using the following code. In this example, we use Aspose.Cells for Java **to create** a new xlsx worksheet and set its sheet name and cell values, then read them and output them.
+
+```java
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import com.aspose.cells.Workbook;
+
+public class TestDocker {
+
+	public static void main(String[] args) throws Exception {
+		Date day1 = new Date();    
+		SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"); 
+		System.out.println(df.format(day1)); 
+		System.out.println("Test Begin!");
+		
+		System.out.println("Step1: New workbook");
+		Workbook book = new Workbook();
+		book.getWorksheets().get(0).setName("AsposeCellsJavaTest");
+		book.getWorksheets().get(0).getCells().get(0,0).setValue(df.format(day1));
+		book.save("output_java.xlsx");
+		
+		System.out.println("Step2: Read workbook");
+		Workbook book2 = new Workbook("output_java.xlsx");
+		String sheetName = book2.getWorksheets().get(0).getName();
+		System.out.println("sheet1 Name: " + sheetName);
+		String cellValue = book2.getWorksheets().get(0).getCells().get(0,0).getStringValue();
+		System.out.println("cell1 value: " + cellValue);
+		
+		Date day2 = new Date();    
+		System.out.println(df.format(day2));   
+		System.out.println("Test Finished!");
+	}
+}
+```
+
+### Make the Java Application into a **JAR** package {#make-the-java-application-into-a-jar-package}
+
+The following figure shows a way to make a JAR package using the "Export" menu in Eclipse.
+
+**![Make Jar using Eclipse](/java/cells/images/393b070197007e0b-MakeJar.png)**
+
+Now that we **have written** a Java program using Aspose.Cells for Java, we **have** a **JAR** package. Next we'll make a **Dockerfile**.
+
+### Configuring a Dockerfile {#configuring-a-dockerfile}
+
+The next step is to create and configure the Dockerfile.
+
+1. Create the Dockerfile and place it next to the JAR package. Keep this file name without extension (the default).
+2. In the Dockerfile, specify:
+
+```plain
+   FROM williamyeh/java8:latest
+
+   VOLUME /tmp
+
+   ADD TestDocker.jar app.jar
+
+   ENTRYPOINT ["java","-Djava.security.egd=file:/dev/./urandom","-jar","/app.jar"]
+```
+
+### Building and Running the Application in Docker {#building-and-running-the-application-in-docker}
+
+Now the application can be built and run in Docker. Open your favorite command prompt, change directory to the folder with the Dockerfile and run the following command:
+
+```plain
+docker build -t java-app .
+```
+
+After executing the above command, you will see the output of the XLSX worksheet **on** the command line. At this point, a Java program has been successfully run in Linux Docker.

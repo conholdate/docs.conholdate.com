@@ -1,0 +1,83 @@
+---
+title: "Save Html With StreamProvider"
+sidebar_label: "Save Html With StreamProvider"
+sidebar_key: "java-cells-convert-excel-to-html-with-streamprovider"
+sidebar_position: 100
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/cells/java"
+source_path: "cells/java/convert-excel-to-html-with-streamprovider.html"
+source_commit: ""
+source_sha256: "ede0ecacf97e9290a362a8a2ae2869e713c9ff9f352e85458829a3bc17e9559d"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/cells/java/convert-excel-to-html-with-streamprovider/"
+source_snapshot_sha256: "87958d857d2467e867024a67c8f9ba2fda403e46c8079d12e582f8d23684b2f3"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+:::info
+When converting Excel files which contain images and shapes to HTML files, we often face the following two issues:
+
+1. Where should we save the images and shapes when saving an Excel file to an HTML stream?
+2. Replace the default path with the expected path.
+
+This article explains how to implement <a href="https://reference.aspose.com/cells/java/com.aspose.cells/IStreamProvider" target="_blank" rel="nofollow noopener noreferrer">**IStreamProvider**</a> interface for setting the <a href="https://reference.aspose.com/cells/java/com.aspose.cells/htmlsaveoptions#setStreamProvider-com.aspose.cells.IStreamProvider-" target="_blank" rel="nofollow noopener noreferrer">**HtmlSaveOptions.StreamProvider**</a> property. By implementing this interface, you will be able to save the created resources during HTML generation to your specific locations or memory streams.
+:::
+
+## Sample Code {#sample-code}
+
+This is the main code showing the usage of <a href="https://reference.aspose.com/cells/java/com.aspose.cells/htmlsaveoptions#setStreamProvider-com.aspose.cells.IStreamProvider-" target="_blank" rel="nofollow noopener noreferrer">**HtmlSaveOptions.StreamProvider**</a> property
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+String dataDir = "./";
+Workbook wb = new Workbook(dataDir + "sample.xlsx");
+HtmlSaveOptions options = new HtmlSaveOptions();
+options.setStreamProvider(new ExportStreamProvider(dataDir));
+wb.save(dataDir + "out.html", options);
+```
+
+Here is the code for *ExportStreamProvider* class which implements <a href="https://reference.aspose.com/cells/java/com.aspose.cells/IStreamProvider" target="_blank" rel="nofollow noopener noreferrer">**IStreamProvider**</a> interface used inside the above code.
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+
+public class ExportStreamProvider implements IStreamProvider {
+	private String outputDir;
+
+	public ExportStreamProvider(String dir) {
+		outputDir = dir;
+		System.out.println(outputDir);
+	}
+
+	@Override
+	public void closeStream(StreamProviderOptions options) throws Exception {
+		if (options != null && options.getStream() != null) {
+			options.getStream().close();
+		}
+	}
+
+	@Override
+	public void initStream(StreamProviderOptions options) throws Exception {
+		System.out.println(options.getDefaultPath());
+
+		File file = new File(outputDir);
+		if (!file.exists() && !file.isDirectory()) {
+			file.mkdirs();
+		}
+		String defaultPath = options.getDefaultPath();
+		String path = outputDir + defaultPath.substring(defaultPath.lastIndexOf("/") + 1);
+		options.setCustomPath(path);
+		options.setStream(new FileOutputStream(path));
+	}
+}
+```
