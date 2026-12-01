@@ -1,0 +1,79 @@
+---
+title: "Detecting Circular Reference"
+sidebar_label: "Detecting Circular Reference"
+sidebar_key: "java-cells-detecting-circular-reference"
+sidebar_position: 100
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/cells/java"
+source_path: "cells/java/detecting-circular-reference.html"
+source_commit: ""
+source_sha256: "341209696525adf403945a2b99c059e2f13f64288bc61872057b7dedb1d561b4"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/cells/java/detecting-circular-reference/"
+source_snapshot_sha256: "9485ac4716d9234e1e57f60bd532e10c53f70dbc9d39d013b64f83d72f37d684"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+## Introduction {#introduction}
+
+Workbooks can contain circular references, and sometimes there is a need to detect whether circular references are present.
+
+## Concept behind detecting the circular reference {#concept-behind-detecting-the-circular-reference}
+
+Circular references can only be detected when the formula is calculated because the references of one formula commonly depend on the calculated result of other parts or other formulas. So we provide new APIs for this requirement (to gather cells with circular references) in the process of formula calculation:
+
+<a href="https://reference.aspose.com/cells/java/com.aspose.cells/CalculationCell" target="_blank" rel="nofollow noopener noreferrer">**CalculationCell**</a>: Represents the calculation of relevant data about one cell being calculated
+
+<a href="https://reference.aspose.com/cells/java/com.aspose.cells/AbstractCalculationMonitor#onCircular-java.util.Iterator-" target="_blank" rel="nofollow noopener noreferrer">**AbstractCalculationMonitor.OnCircular(IEnumerator circularCellsData)**</a>: will be invoked by the formula calculation engine when it encounters circular references; the elements in the iterator are **CalculationCell** objects which represent all cells in a circular reference. The returned value indicates whether the formula engine should continue calculating those cells involved in the circular reference after this call.
+
+Users may gather those circular references in the implementation of the <a href="https://reference.aspose.com/cells/java/com.aspose.cells/AbstractCalculationMonitor#onCircular-java.util.Iterator-" target="_blank" rel="nofollow noopener noreferrer">**AbstractCalculationMonitor.OnCircular()**</a> method.
+
+The source sample file can be downloaded from the following link:
+
+<a href="https://docs.aspose.com/cells/java/detecting-circular-reference/77496332.xls" target="_blank" rel="nofollow noopener noreferrer">Circular Formulas.xls</a>
+
+```java
+LoadOptions LoadOptions = new LoadOptions();
+String sourceDir = "./";
+Workbook objWB = new Workbook(sourceDir + "Circular Formulas.xls", LoadOptions);
+objWB.getSettings().getFormulaSettings().setEnableIterativeCalculation(true);
+CalculationOptions copts = new CalculationOptions();
+CircularMonitor cm = new CircularMonitor();
+copts.setCalculationMonitor(cm);
+objWB.calculateFormula(copts);
+int lngCircularRef = cm.circulars.size();
+System.out.println("Circular References found - " + lngCircularRef);
+```
+
+The definition of the *CircularMonitor* class, which derives from <a href="https://reference.aspose.com/cells/java/com.aspose.cells/AbstractCalculationMonitor" target="_blank" rel="nofollow noopener noreferrer">**AbstractCalculationMonitor**</a> class, is as follows:
+
+```java
+public class CircularMonitor extends AbstractCalculationMonitor
+{
+    public ArrayList circulars = new ArrayList();
+    public ArrayList getCirculars() { return circulars; }
+    
+    public /*override*/ boolean onCircular(Iterator circularCellsData)
+    {
+        CalculationCell cc = null;
+        ArrayList cur = new ArrayList();
+        while (circularCellsData.hasNext())
+        {
+            cc = (CalculationCell)circularCellsData.next();
+            cur.add(cc.getWorksheet().getName() + "!" + CellsHelper.cellIndexToName(cc.getCellRow(), cc.getCellColumn()));
+        }
+        circulars.add(cur);
+        return true;
+    }
+}
+```

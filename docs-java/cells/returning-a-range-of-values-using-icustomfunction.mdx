@@ -1,0 +1,88 @@
+---
+title: "Returning a Range of Values using ICustomFunction"
+sidebar_label: "Returning a Range of Values using ICustomFunction"
+sidebar_key: "java-cells-returning-a-range-of-values-using-icustomfunction"
+sidebar_position: 100
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/cells/java"
+source_path: "cells/java/returning-a-range-of-values-using-icustomfunction.html"
+source_commit: ""
+source_sha256: "87f608a7936dcefcac7129ed024ce30312a779419723dc60132f4b7b46c0c2cf"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/cells/java/returning-a-range-of-values-using-icustomfunction/"
+source_snapshot_sha256: "9767a4e0002dd8a57c767be2ea58b7d775f442efc3353a0ad5b62575d3f712ac"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+:::info
+The **ICustomFunction** is deprecated as of the release of Aspose.Cells for Java 20.8. Please use the **AbstractCalculationEngine** class. Usage of the **AbstractCalculationEngine** class is described in the following article.
+
+[Returning a Range of Values using AbstractCalculationEngine](/java/cells/returning-a-range-of-values-using-abstractcalculationengine/).
+:::
+
+:::info
+Aspose.Cells provides the **ICustomFunction** interface, which is used to implement user‑defined or custom functions that are not supported by Microsoft Excel as built‑in functions.
+
+Typically, when you implement the **ICustomFunction** interface method, you need to return a single cell value. But sometimes you need to return a range of values. This article explains how to return a range of values from **ICustomFunction**.
+:::
+
+## Returning a Range of Values using ICustomFunction {#returning-a-range-of-values-using-icustomfunction}
+
+The following code implements **ICustomFunction** and returns the range of values via its method. Please check the output Excel file (5472922.xlsx) and PDF (5472925.pdf) generated with the code for your reference.
+
+Create a class with a function *CalculateCustomFunction*. This class implements the **ICustomFunction** interface.
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+import java.util.ArrayList;
+
+import com.aspose.cells.AbstractCalculationEngine;
+import com.aspose.cells.CalculationData;
+import com.aspose.cells.DateTime;
+
+public class CustomFunctionStaticValue extends AbstractCalculationEngine {
+	@Override
+	public void calculate(CalculationData calculationData) {
+		calculationData.setCalculatedValue(new Object[][] { new Object[] { new DateTime(2015, 6, 12, 10, 6, 30), 2 },
+				new Object[] { 3.0, "Test" } });
+	}
+}
+```
+
+Now use the above function in your program.
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+// The path to the documents directory.
+String dataDir = "./";
+Workbook wb = new Workbook();
+Cells cells = wb.getWorksheets().get(0).getCells();
+
+Cell cell = cells.get(0, 0);
+cell.setArrayFormula("=MYFUNC()", 2, 2);
+
+Style style = cell.getStyle();
+style.setNumber(14);
+cell.setStyle(style);
+
+CalculationOptions copt = new CalculationOptions();
+copt.setCustomFunction(new CustomFunctionStaticValue());
+wb.calculateFormula(copt);
+
+// Save to xlsx by setting the calc mode to manual
+wb.getSettings().getFormulaSettings().setCalculationMode(CalcModeType.MANUAL);
+wb.save(dataDir + "output.xlsx");
+
+// Save to pdf
+wb.save(dataDir + "output.pdf");
+```

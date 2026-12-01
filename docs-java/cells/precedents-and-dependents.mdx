@@ -1,0 +1,168 @@
+---
+title: "Precedents and Dependents"
+sidebar_label: "Precedents and Dependents"
+sidebar_key: "java-cells-precedents-and-dependents"
+sidebar_position: 100
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/cells/java"
+source_path: "cells/java/precedents-and-dependents.html"
+source_commit: ""
+source_sha256: "fee97be58722df244c186641aeabb1402607b697eeaeeb652522fcf797d59f2d"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/cells/java/precedents-and-dependents/"
+source_snapshot_sha256: "2c1a413a8e6011d625b2b4f395dcb54d54b7dfb01a8234f9f7542128d80eff08"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+:::info
+Complex financial worksheets, especially ones developed in collaboration, can hide the most embarrassing errors. Checking formulas for accuracy and finding the source of an error can be difficult when the formula uses precedent cells and dependent cells.
+:::
+
+## Introduction {#introduction}
+
+- **Precedent cells** are cells that are referred to by a formula in another Cell. For example, if cell D10 contains the formula =B5, cell B5 is a precedent to cell D10.
+- **Dependent cells** contain formulas that refer to other cells. For example, if cell D10 contains the formula =B5, cell D10 is dependent of cell B5.
+
+To make the spreadsheet easy to read, you might want to clearly show which cells on a spreadsheet are used in a formula. Similarly, you may want to extract the dependent cells of other cells.
+
+Aspose.Cells allows you to trace cells and find out which are linked.
+
+## Tracing Precedent and Dependent Cells: Microsoft Excel {#tracing-precedent-and-dependent-cells-microsoft-excel}
+
+Formulas may change based on modifications made by a client. For example, if cell C1 is dependent on C3 and C4 containing a formula, and C1 is changed (so the formula is overridden), C3 and C4, or other cells, need to change to balance the spreadsheet based on business rules.
+
+Similarly, suppose C1 contains the formula "=(B1_22)/(M2_N32)". I want to find the cells that C1 depends on, that is the precedent cells B1, M2, and N32.
+
+You might need to trace the dependency of a particular cell to other cells. If business rules are embedded in formulas, we would like to find out the dependency and execute some rules based on it. Similarly, if the value of a particular cell is modified, which cells in the worksheet are impacted by that change?
+
+Microsoft Excel allows users to trace precedents and dependents.
+
+1. On the **View Toolbar**, select **Formula Auditing**. The Formula Auditing dialog will be displayed.
+2. Trace Precedents:
+   1. Select the cell that contains the formula for which you want to find precedent cells.
+   2. To display a tracer arrow to each cell that directly provides data to the active cell, click **Trace Precedents** on the **Formula Auditing** toolbar.
+3. Trace formulas that reference a particular cell (dependents)
+   1. Select the cell for which you want to identify the dependent cells.
+   2. To display a tracer arrow to each cell that is dependent on the active cell, click Trace Dependents on the Formula Auditing toolbar.
+
+## Tracing Precedent and Dependent Cells: Aspose.Cells {#tracing-precedent-and-dependent-cells-asposecells}
+
+### Tracing Precedents {#tracing-precedents}
+
+Aspose.Cells makes it easy to get precedent cells. Not only can it retrieve cells that provide data to simple formula precedents but also find cells that provide data to complex formula precedents with named ranges.
+
+In the example below, a template excel file, Book1.xls, is used. The spreadsheet has data and formulas on the first Worksheet.
+
+Aspose.Cells provides the <a href="https://reference.aspose.com/cells/java/com.aspose.cells/Cell" target="_blank" rel="nofollow noopener noreferrer">Cell</a> class' <a href="https://reference.aspose.com/cells/java/com.aspose.cells/Cell#getPrecedents--" target="_blank" rel="nofollow noopener noreferrer">GetPrecedents</a> method used to trace a cell's precedents. It returns a <a href="https://reference.aspose.com/cells/java/com.aspose.cells/ReferredAreaCollection" target="_blank" rel="nofollow noopener noreferrer">ReferredAreaCollection</a>. As you can see above, in Book1.xls, cell B7 contains a formula "=SUM(A1:A3)". So cells A1:A3 are the precedent cells to cell B7. The following example demonstrates the tracing precedents feature using the template file Book1.xls.
+
+```java
+String dataDir = "./";
+Workbook workbook = new Workbook(dataDir + "Book1.xlsx");
+Cells cells = workbook.getWorksheets().get(0).getCells();
+Cell cell = cells.get("B2");
+
+//Tracing precedents of the cell A12.
+//The return array contains ranges and cells.
+ReferredAreaCollection ret = cell.getPrecedents();
+
+//Printing all the precedent cells' name.
+if(ret != null)
+{
+    for(int m = 0 ; m < ret.getCount(); m++)
+    {
+        ReferredArea area = ret.get(m);
+        StringBuilder stringBuilder = new StringBuilder();
+        if (area.isExternalLink())
+        {
+            stringBuilder.append("[");
+            stringBuilder.append(area.getExternalFileName());
+            stringBuilder.append("]");
+        }
+        stringBuilder.append(area.getSheetName());
+        stringBuilder.append("!");
+        stringBuilder.append(CellsHelper.cellIndexToName(area.getStartRow(), area.getStartColumn()));
+        if (area.isArea())
+        {
+            stringBuilder.append(":");
+            stringBuilder.append(CellsHelper.cellIndexToName(area.getEndRow(), area.getEndColumn()));
+        }
+        System.out.println("Tracing Precedents: " + stringBuilder.toString());
+    }
+}
+```
+
+### Tracing Dependents {#tracing-dependents}
+
+Aspose.Cells lets you get dependent cells in spreadsheets. Aspose.Cells not only can retrieve cells that provide data regarding a simple formula but also find cells that provide data to a complex formula dependents with named ranges.
+
+Aspose.Cells provides the <a href="https://reference.aspose.com/cells/java/com.aspose.cells/Cell" target="_blank" rel="nofollow noopener noreferrer">Cell</a> class' <a href="https://reference.aspose.com/cells/java/com.aspose.cells/Cell#getDependents-boolean-" target="_blank" rel="nofollow noopener noreferrer">GetDependents</a> method used to trace a cell's dependents. For example, in Book1.xlsx there are formulas: "=A1+20" and "=A1+30" in the B2 and C2 cells respectively. The following example demonstrates how to trace the dependents for the A1 cell using the template file Book1.xlsx.
+
+```java
+String dataDir = "./";
+Workbook workbook = new Workbook(dataDir + "Book1.xlsx");
+Cells cells = workbook.getWorksheets().get(0).getCells();
+Cell c = cells.get("A1");
+
+//Get the all the dependents of A1 cell
+Cell[] dependents = c.getDependents(true);
+for (int i = 0; i< dependents.length; i++)
+{
+    Cell d = dependents[i];
+    System.out.println("Tracing Dependents: " + d.getWorksheet().getName() + d.getName() + ":" + d.getFormula());
+}
+```
+
+### Tracing Precedent and Dependent cells according to calculation chain {#tracing-precedent-and-dependent-cells-according-to-calculation-chain}
+
+Above apis of tracing precedents and dependents are according to the formula expression itself. They simply provide convenient way for user to trace interdependencies for a few formulas. If there are large amount of formulas in the workbook and user needs to trace precedents and dependents for every cell, they will give poor performance. For such situation, user should consider to use <a href="https://reference.aspose.com/cells/java/com.aspose.cells/Cell#getPrecedentsInCalculation--" target="_blank" rel="nofollow noopener noreferrer">GetPrecedentsInCalculation</a> and <a href="https://reference.aspose.com/cells/java/com.aspose.cells/Cell#getDependentsInCalculation-boolean-" target="_blank" rel="nofollow noopener noreferrer">GetDependentsInCalculation</a> methods. These two methods trace dependencies according to the calculation chain. So, to use them, firstly you need to enable the calculation chain by <a href="https://reference.aspose.com/cells/java/com.aspose.cells/FormulaSettings#setEnableCalculationChain-boolean-" target="_blank" rel="nofollow noopener noreferrer">Workbook.Settings.FormulaSettings.EnableCalculationChain</a>. Then you should perform full calculation for the Workbook by <a href="https://reference.aspose.com/cells/java/com.aspose.cells/workbook#calculateFormula-com.aspose.cells.CalculationOptions-" target="_blank" rel="nofollow noopener noreferrer">Workbook.CalculateFormula()</a>. After that, you can trace precedents or dependents for all those cells you need.
+
+For some formulas, the resultant precedents may be different for GetPrecedents and GetPrecedentsInCalculation, and the resultant dependents may be different for GetDependents and GetDependentsInCalculation. For example, if cell A1's formula is "=IF(TRUE,B2,C3)", GetPrecedents will provide B2 and C3 as A1's precedent. Accordingly, B2 and C3 both have the dependent A1 when checking by GetDependents. However, for the calculation of this formula, it is obvious that only B2 can affect the calculated result. So GetPrecedentsInCalculation will not provide C3 for A1, and GetDependentsInCalculation will not provide A1 for C3. Sometimes user may just has the requirement of tracing those interdependencies that actually affect the calculated result of formulas based on current data of the Workbook, then they also need to use GetDependentsInCalculation/GetPrecedentsInCalculation instead of GetDependents/GetPrecedents.
+
+The following example demonstrates how to trace the precedents and dependents according to calculation chain for cells:
+
+```java
+Workbook workbook = new Workbook();
+Cells cells = workbook.getWorksheets().get(0).getCells();
+cells.get("A1").setFormula("=B1+SUM(B1:B10)+[Book1.xls]Sheet1!B2");
+cells.get("A2").setFormula("=IF(TRUE,B2,B1)");
+workbook.getSettings().getFormulaSettings().setEnableCalculationChain(true);
+workbook.calculateFormula();
+Iterator en = cells.get("B1").getDependentsInCalculation(false);
+System.out.println("B1's calculation dependents:");
+while(en.hasNext())
+{
+    Cell c = (Cell)en.next();
+    System.out.println(c.getName());
+}
+en = cells.get("B2").getDependentsInCalculation(false);
+System.out.println("B2's calculation dependents:");
+while(en.hasNext())
+{
+    Cell c = (Cell)en.next();
+    System.out.println(c.getName());
+}
+en = cells.get("A1").getPrecedentsInCalculation();
+System.out.println("A1's calculation precedents:");
+while(en.hasNext())
+{
+    ReferredArea r = (ReferredArea)en.next();
+    System.out.println(r);
+}
+en = cells.get("A2").getPrecedentsInCalculation();
+System.out.println("A2's calculation precedents:");
+while(en.hasNext())
+{
+    ReferredArea r = (ReferredArea)en.next();
+    System.out.println(r);
+}
+```

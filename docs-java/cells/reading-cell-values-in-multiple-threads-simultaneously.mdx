@@ -1,0 +1,130 @@
+---
+title: "Reading Cell Values in Multiple Threads Simultaneously"
+sidebar_label: "Reading Cell Values in Multiple Threads Simultaneously"
+sidebar_key: "java-cells-reading-cell-values-in-multiple-threads-simultaneously"
+sidebar_position: 100
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/cells/java"
+source_path: "cells/java/reading-cell-values-in-multiple-threads-simultaneously.html"
+source_commit: ""
+source_sha256: "062c38654237c834b166eb7706cb2091990d534d447935a724580e42056d6890"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/cells/java/reading-cell-values-in-multiple-threads-simultaneously/"
+source_snapshot_sha256: "7a218f3329ee49ecdd6010aa704fd747115b0042ba5b2aac1849ea8e3bbab355"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+:::info
+Needing to read cell values in multiple threads simultaneously is a common requirement. This article explains how to use Aspose.Cells for this purpose.
+:::
+
+## How to Read Cell Values in Multiple Threads Simultaneously with Aspose.Cells for Java {#how-to-read-cell-values-in-multiple-threads-simultaneously-with-asposecells-for-java}
+
+To read cell values in more than one thread simultaneously, set <a href="https://reference.aspose.com/cells/java/com.aspose.cells/cells#setMultiThreadReading-boolean-" target="_blank" rel="nofollow noopener noreferrer">**Worksheet.getCells().setMultiThreadReading()**</a> to **true**. If you do not, you might get the wrong cell values. Please note, some features such as formatting cell values are not supported for multiple-threads. So MultiThreadReading only enable you to access cell's original data only. In multiple-threads environment if you try to get cell's formatted value, such as by Cell.getStringValue() for numeric values, you may get unexpected result or exception.
+
+The following code:
+
+1. Creates a workbook.
+2. Adds a worksheet.
+3. Populates the worksheet with string values.
+4. It then creates two threads that simultaneously read values from random cells. If the values read are correct, nothing happens. If the values read are incorrect, then a message is displayed.
+
+If you comment this line:
+
+```java
+testWorkbook.getWorksheets().get(0).getCells().setMultiThreadReading(true);
+```
+
+then the following message is displayed:
+
+```java
+if (s.equals("R" + row + "C" + col)!=true)
+
+{
+
+    System.out.println("This message box will show up when cells read values are incorrect.");
+
+}
+```
+
+Otherwise, the program runs without showing any message which means all values read from cells are correct.
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+
+public abstract class ThreadProc implements Runnable {
+	boolean isRunning = true;
+	Workbook testWorkbook;
+	Random r = new Random();
+
+	public ThreadProc(Workbook workbook) {
+		this.testWorkbook = workbook;
+	}
+
+	public int randomNext(int Low, int High) {
+		int R = r.nextInt(High - Low) + Low;
+		return R;
+	}
+
+	public void kill() {
+		this.isRunning = false;
+	}
+
+	public void run() {
+
+		while (this.isRunning) {
+			int row = randomNext(0, 10000);
+			int col = randomNext(0, 100);
+			
+			//Commonly you can only access Cell.Value instead of Cell.StringValue.
+			//In this demo all cell values are string, so Cell.StringValue is same with Cell.Value here and can be used.
+			//For other values such as numeric, if you call Cell.StringValue here, you may get unexpected result or exception here.
+			//It is because that Cell.getStringValue() will format those values according to the number format but the formatting process
+			//does not support multi-threads.
+			String s = testWorkbook.getWorksheets().get(0).getCells().get(row, col).getStringValue();
+
+			if (s.equals("R" + row + "C" + col) != true) {
+				System.out.println("This message box will show up when cells read values are incorrect.");
+			}
+		}
+	}
+
+}
+
+	// Main.Java
+
+static void TestMultiThreadingRead() throws Exception {
+
+    Workbook testWorkbook = new Workbook();
+    testWorkbook.getWorksheets().clear();
+    testWorkbook.getWorksheets().add("Sheet1");
+
+    for (int row = 0; row < 10000; row++)
+        for (int col = 0; col < 100; col++)
+            testWorkbook.getWorksheets().get(0).getCells().get(row, col).setValue("R" + row + "C" + col);
+
+    //Commenting this line will show a pop-up message
+    testWorkbook.getWorksheets().get(0).getCells().setMultiThreadReading(true);
+
+    ThreadProc tp = new ThreadProc(testWorkbook);
+
+    Thread myThread1 = new Thread(tp);
+    myThread1.start();
+
+    Thread myThread2 = new Thread(tp);
+    myThread2.start();
+
+    Thread.currentThread().sleep(5*1000);
+    tp.kill();
+}
+```
