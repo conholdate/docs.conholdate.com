@@ -11,12 +11,11 @@ concurrency:
   group: deploy-qa-ceph
   cancel-in-progress: true
 
-env:
-  NODE_OPTIONS: "--max-old-space-size=6144"
-
 jobs:
-  deploy:
-    runs-on: lisbon-runner
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      NODE_OPTIONS: "--max-old-space-size=6144"
 
     steps:
       - name: Checkout repository
@@ -40,12 +39,45 @@ jobs:
           TERSER_PARALLEL: "2"
           DOCS_OWNER_SEARCH_API_URL: https://docs-owner.agents.conholdate.dynabic.com/api/search
 
+      - name: Package both locales
+        run: |
+          test -s build/index.html
+          test -s build/es/index.html
+          tar -czf "$RUNNER_TEMP/docusaurus-build.tar.gz" build
+
+      - name: Upload Docusaurus build
+        uses: actions/upload-artifact@v4
+        with:
+          name: docusaurus-build-${{ github.sha }}
+          path: ${{ runner.temp }}/docusaurus-build.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: lisbon-runner
+
+    steps:
       - name: Verify AWS CLI
         run: aws --version
 
+      - name: Download Docusaurus build
+        uses: actions/download-artifact@v4
+        with:
+          name: docusaurus-build-${{ github.sha }}
+          path: ${{ runner.temp }}/qa-site-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Deploy to Ceph
         run: |
-          aws s3 sync ./build s3://docs-conholdate-com \
+          archive="$RUNNER_TEMP/qa-site-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/docusaurus-build.tar.gz"
+          deploy_dir="$(mktemp -d "$RUNNER_TEMP/qa-site.XXXXXX")"
+          trap 'rm -rf -- "$deploy_dir"; rm -f -- "$archive"' EXIT
+          tar -xzf "$archive" -C "$deploy_dir"
+          test -s "$deploy_dir/build/index.html"
+          test -s "$deploy_dir/build/es/index.html"
+          aws s3 sync "$deploy_dir/build/" s3://docs-conholdate-com \
             --endpoint-url https://s3-admin-qa.dynabic.com \
             --region us-east-1 \
             --delete
