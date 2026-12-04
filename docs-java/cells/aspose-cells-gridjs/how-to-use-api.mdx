@@ -1,0 +1,122 @@
+---
+title: "Working with GridJs Server Side"
+sidebar_label: "Working with GridJs Server Side"
+sidebar_key: "java-cells-aspose-cells-gridjs-how-to-use-api"
+sidebar_position: 250
+description: "This article describes how to use APIs in GridJs."
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-cells/Aspose.Cells-Doc-md"
+source_path: "english/java/UI-Components/aspose-cells-gridjs/how-to-use-api/_index.md"
+source_commit: "133720f1abbf66b2826b28562e1c74927dd77c26"
+source_sha256: "fb52ed9c45d6eb5c70cf4c8c3ce621b1cf7703b3f437d096f20a12309bb712e5"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/cells/java/aspose-cells-gridjs/how-to-use-api/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-cells/Aspose.Cells-Doc-md/133720f1abbf66b2826b28562e1c74927dd77c26/english/java/UI-Components/aspose-cells-gridjs/how-to-use-api/_index.md"
+source_snapshot_sha256: "542643b7f63d300d6d5301297140170be4f8b7fa34de481fcc043fdda1fdc90f"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+## 0. Set the right folder path in Config
+
+**`Config.setFileCacheDirectory`** for the workbook cache file (required).\
+**`Config.setPictureCacheDirectory`** for the image files cache in the workbook (optional, the default value is \_piccache in the file cache directory).
+
+For storage details, please check this <a href="https://docs.aspose.com/java/aspose-cells-gridjs/storage/" target="_blank" rel="nofollow noopener noreferrer">guide</a>.
+
+## 1. Implement GridCacheForStream
+
+For local file storage, here is an example:
+
+```java
+public class LocalFileCache extends GridCacheForStream {
+
+    @Override
+    public void saveStream(InputStream s, String uid) {
+        // make sure the directory exists
+        String filepath = Paths.get(Config.getFileCacheDirectory(), "streamcache", uid.replace('/', '.')).toString();
+        try (FileOutputStream fos = new FileOutputStream(filepath)) {
+            s.reset(); // Equivalent to s.Position = 0 in C#
+            byte[] buffer = new byte[1024];
+            int length;
+            while ((length = s.read(buffer)) > 0) {
+                fos.write(buffer, 0, length);
+            }
+            fos.flush();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public InputStream loadStream(String uid) {
+        String filepath = Paths.get(Config.getFileCacheDirectory(), "streamcache", uid.replace('/', '.')).toString();
+        try {
+            return new FileInputStream(filepath);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    @Override
+    public boolean isExisted(String uid) {
+        String filepath = Paths.get(Config.getFileCacheDirectory(), "streamcache", uid.replace('/', '.')).toString();
+        return Files.exists(Paths.get(filepath));
+    }
+
+    @Override
+    public String getFileUrl(String uid) {
+        return "/GridJs2/GetFileUseCacheStream?id=" + uid;
+    }
+}
+```
+
+## 2. Write JSON from the spreadsheet file to the response stream.
+
+```java
+GridJsWorkbook wbj = new GridJsWorkbook();
+try (GZIPOutputStream gzipOutputStream = new GZIPOutputStream(response.getOutputStream())) {
+    wbj.importExcelFile(filePath.toString());
+    wbj.jsonToStream(gzipOutputStream, filename);
+} catch (IOException e) {
+    e.printStackTrace();
+} catch (Exception e) {
+    e.printStackTrace();
+}
+```
+
+## 3. Get the images/shapes from the spreadsheet file
+
+```java
+// GridJs will automatically zip all the images/shapes into a zip stream and store it in cache using the cache implementation.
+InputStream inputStream = GridJsWorkbook.CacheImp.loadStream(fileid);
+```
+
+## 4. Update spreadsheet file in cache
+
+```java
+GridJsWorkbook gwb = new GridJsWorkbook();
+// p is the update JSON, uid is the unique ID for the spreadsheet
+String ret = gwb.updateCell(p, uid);
+```
+
+## 5. Save spreadsheet file in cache
+
+```java
+GridJsWorkbook wb = new GridJsWorkbook();
+// p is the update JSON, uid is the unique ID for the spreadsheet
+wb.mergeExcelFileFromJson(uid, p);
+wb.saveToCacheWithFileName(uid, filename, password);
+```
+
+For detailed info, you can check the example here:\
+<a href="https://github.com/aspose-cells/Aspose.Cells.Grid-for-Java/tree/master/Examples_GridJs" target="_blank" rel="nofollow noopener noreferrer">https://github.com/aspose-cells/Aspose.Cells.Grid-for-Java/tree/master/Examples_GridJs</a>
