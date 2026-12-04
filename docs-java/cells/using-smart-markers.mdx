@@ -1,0 +1,442 @@
+---
+title: "Using Smart Markers"
+sidebar_label: "Using Smart Markers"
+sidebar_key: "java-cells-using-smart-markers"
+sidebar_position: 40
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-cells/Aspose.Cells-Doc-md"
+source_path: "english/java/developer-guide/smart-markers/using-smart-markers/_index.md"
+source_commit: "133720f1abbf66b2826b28562e1c74927dd77c26"
+source_sha256: "54acaab4441fefee8388762034998ad5173381353764ea3acd2a676671b7c51b"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/cells/java/using-smart-markers/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-cells/Aspose.Cells-Doc-md/133720f1abbf66b2826b28562e1c74927dd77c26/english/java/developer-guide/smart-markers/using-smart-markers/_index.md"
+source_snapshot_sha256: "dc7217da3d044225792e92855d5b4455148bc8435ddb6f141df5d868c93a4875"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+## **Introduction**
+
+:::info
+**Smart markers** are used to let Aspose.Cells know what information to place in a Microsoft Excel [designer spreadsheet](/java/cells/what-is-a-designer-spreadsheet/). Smart markers allow you to create templates that contain only relevant information and formatting.
+:::
+
+## **Designer Spreadsheet & Smart Markers**
+
+Designer spreadsheets are standard Excel files that contain visual formatting, formulas and smart markers. They can contain smart markers that reference one or more data source, such as information from a project and information for related contacts. Smart markers are written into the cells where you want information.
+
+All smart markers start with &=. An example of a data marker is &=Party.FullName. If the data marker results in more than one item, for example, a complete row, then the following rows are moved down automatically to make room for the new information. Thus sub-totals and totals can be placed on the row immediately after the data marker to make calculations based on inserted data. To make calculations on the inserted rows, use [dynamic formulas](/java/cells/using-smart-markers/#dynamic-formulas).
+
+Smart markers consist of the **data source** and **field name** parts for most information. Special information may also be passed with variables and variable arrays. Variables always fill only one cell whereas variable arrays may fill several. Only use one data marker per cell. Unused smart markers are removed.
+
+A smart marker may also contain parameters. Parameters allow you to modify how the information is laid out. They are appended to the end of the smart marker in parenthesis as a comma-separated list.
+
+### **Smart Marker Options**
+
+&=DataSource.FieldName
+&=\[Data Source].\[Field Name]
+&=$VariableName
+&=$VariableArray
+&==DynamicFormula
+&=&=RepeatDynamicFormula
+
+### **Parameters**
+
+The following parameters are allowed:
+
+- **noadd** - Do not add extra rows to fit data.
+- **skip:n** - Skip n number of rows for each row of data.
+- \*ascending:n or descending:n - Sort data in smart markers. If n is 1, then the column is the first key of the sorter. The data is sorted after processing the data source. For example: &=Table1.Field3(ascending:1).
+- **horizontal** - Write data left-to-right, instead of top-to-bottom.
+- **numeric** - Convert text to number if possible.
+- **shift** - Shift down or right, creating extra rows or columns to fit data. The shift parameter works the same way as in Microsoft Excel. For example in Microsoft Excel, when you select a range of cells, right-click and select **Insert** and specify **shift cells down**, **shift cells right** and other options. In short, the shift parameter fills the same function for vertical/normal (top to bottom) or horizontal (left to right) smart markers.
+- **bean** - Indicates the data source is a simple POJO. Only supported in the Java API.
+
+The parameters noadd and skip can be combined to insert data on alternating rows. Because the template is processed from the bottom to the top, you should add noadd on the first row to avoid extra rows from being inserted before the alternate row.
+
+If you have multiple parameters, separate them with a comma, but no space: parameterA,parameterB,parameterC
+
+The following screenshots show how to insert data on every other row.
+
+![todo:image_alt_text](/java/cells/images/56fb6339d1addf28-using-smart-markers_1.png)
+
+**becomes...**
+
+![todo:image_alt_text](/java/cells/images/ad6e3f556819f94b-using-smart-markers_2.png)
+
+### **Dynamic Formulas**
+
+Dynamic formulas allow you to insert Excel formulas into cells even when the formula references rows that will be inserted during the export process. Dynamic formulas can repeat for each inserted row or use only the cell where the data marker is placed.
+
+Dynamic formulas allow the following additional options:
+
+- r - Current row number.
+- 2, -1 - Offset to current row number.
+
+The following illustrates a repeating dynamic formula and the resulting Excel worksheet.
+
+![todo:image_alt_text](/java/cells/images/f8f90333111c0b93-using-smart-markers_3.png)
+
+**becomes…**
+
+![todo:image_alt_text](/java/cells/images/1cba779e9b524bcf-using-smart-markers_4.png)
+
+Cell C1 contains the formula =A1*B1, C2 contains = A2*B2 and C3 = A3\*B3.
+
+It's very easy to process the smart markers. Following example code shows on how to use dynamic formulas in Smart Markers. We load the <a href="https://docs.aspose.com/cells/java/using-smart-markers/templateDynamicFormulas.xlsx" target="_blank" rel="nofollow noopener noreferrer">template file</a> and create test data, process the markers to fill data into the cells against the marker.
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+// The path to the documents directory.
+String dataDir = "./";
+
+//set the file path of designer spreadsheet containing smart markers
+String designerFile = dataDir + "templateDynamicFormulas.xlsx";
+
+// Create the relevant data listfor the AnswerData object
+ArrayList<AnswerData> dataList = new ArrayList<>();
+dataList.add(new AnswerData(100.00, 2));
+dataList.add(new AnswerData(75.25, 3));
+dataList.add(new AnswerData(25.00, 5));
+
+if (designerFile != null)
+{
+
+    // Instantiating a WorkbookDesigner object
+    WorkbookDesigner designer = new WorkbookDesigner();
+
+    // Open a designer spreadsheet containing smart markers
+    designer.setWorkbook(new Workbook(designerFile));
+
+    // Set the data source for the designer spreadsheet
+    designer.setDataSource("Answer", dataList);
+
+    // Process the smart markers
+    designer.process();
+}
+
+
+public class AnswerData
+{
+	private double price;
+	private int amount;
+	public AnswerData(double priceValue, int amountValue)
+	{
+		this.price = priceValue;
+		this.amount = amountValue;
+	}
+	public double getPrice()
+	{
+		return price;
+	}
+	public void setPrice(double price)
+	{
+		this.price = price;
+	}
+	public int getAmount()
+	{
+		return amount;
+	}
+	public void setAmount(int amount)
+	{
+		this.amount = amount;
+	}
+	
+}
+```
+
+## **Using Variable Arrays**
+
+The following example code shows how to use variable arrays in Smart Markers. We place a variable array marker into A1 cell of the first worksheet of the workbook dynamically which contains a string of values which we set for the marker, process the markers to fill data into the cells against the marker. Finally, we save the Excel file.
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+// The path to the documents directory.
+String dataDir = "./";
+// Instantiate a new Workbook designer.
+WorkbookDesigner report = new WorkbookDesigner();
+
+// Get the first worksheet of the workbook.
+Worksheet w = report.getWorkbook().getWorksheets().get(0);
+
+/*
+ * Set the Variable Array marker to a cell.You may also place this Smart
+ * Marker into a template file manually in Ms Excel and then open this
+ * file via Workbook.
+ */
+w.getCells().get("A1").putValue("&=$VariableArray");
+
+// Set the DataSource for the marker(s).
+report.setDataSource("VariableArray", new String[] { "English", "Arabic", "Hindi", "Urdu", "French" });
+
+// Process the markers.
+report.process(false);
+
+// Save the Excel file.
+report.getWorkbook().save(dataDir + "varaiblearray_out.xlsx");
+```
+
+## **Grouping Data**
+
+In some Excel reports you might need to break the data into groups to make it easier to read and analyze. One of the primary purposes for breaking data into groups is to run calculations (perform summary operations) on each group of records.
+
+Aspose.Cells smart markers allow you to group data by fields set and place summary rows in between data sets or data groups. For example, if grouping data by Customers.CustomerID, you can add a summary record every time the group changes.
+
+### **Parameters**
+
+Following are some smart marker parameters used for grouping data.
+
+#### **group:normal/merge/repeat**
+
+We support three types of group that you can choose between.
+
+- **normal** - The group by field(s) value is not be repeated for the corresponding records in the column; instead they are printed once per data group.
+- **merge** - The same behavior as for the normal parameter, except that it merges the cells in the group by field(s) for each group set.
+- **repeat** - The group by field(s) value is repeated for the corresponding records.
+
+For example: &=Customers.CustomerID(group:merge)
+
+#### **skip**
+
+Skips a specific number of rows after each group.
+
+For example &=Employees.EmployeeID(group:normal,skip:1)
+
+#### **subtotalN**
+
+Performs a summary operation for a specified field data related to a group by field. The N represents numbers between 1 and 11 which specify the function used when calculating subtotals within a list of data. (1=AVERAGE, 2=COUNT, 3=COUNTA, 4=MAX, 5=MIN,...9=SUM etc.) Refer to the Subtotal reference in Microsoft Excel's help for further details.
+
+The format actually states as:
+subtotalN:Ref where Ref refers to the group by column.
+
+For example,
+
+- &=Products.Units(subtotal9:Products.ProductID) specifies summary function upon **Units** field with respect to the **ProductID** field in the **Products** table.
+- &=Tabx.Col3(subtotal9:Tabx.Col1) specifies summary function upon the **Col3** field group by **Col1** in the table **Tabx**.
+- &=Table1.ColumnD(subtotal9:Table1.ColumnA\&Table1.ColumnB) specifies summary function upon **ColumnD** field group by **ColumnA** and **ColumnB** in table **Table1**.
+
+## **Using Nested Objects**
+
+Aspose.Cells supports nested objects in smart markers, the nested objects should be simple.
+
+We use a simple template file. See the designer spreadsheet that contains some nested smart markers.
+
+**The first worksheet of the designer file showing nested smart markers.**
+
+![todo:image_alt_text](/java/cells/images/ad8564cf75118693-using-smart-markers_5.png)
+
+The example that follows shows how this works. Running the code below results in the output below.
+
+**The first worksheet of the output file showing the resultant data.**
+
+![todo:image_alt_text](/java/cells/images/d03f376a1f553738-using-smart-markers_6.png)
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+// The path to the documents directory.
+String dataDir = "./";
+Workbook workbook = new Workbook(dataDir + "TestSmartMarkers.xlsx");
+
+WorkbookDesigner designer = new WorkbookDesigner();
+designer.setWorkbook(workbook);
+
+ArrayList<Individual> list = new ArrayList<Individual>();
+list.add(new Individual("John", 23, new Wife("Jill", 20)));
+list.add(new Individual("Jack", 25, new Wife("Hilly", 21)));
+list.add(new Individual("James", 26, new Wife("Hally", 22)));
+list.add(new Individual("Baptist", 27, new Wife("Newly", 23)));
+
+designer.setDataSource("Individual", list);
+
+designer.process(false);
+
+workbook.save(dataDir + "UsingNestedObjects_out.xlsx");
+```
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+public class Individual {
+	private String m_Name;
+	private int m_Age;
+	private Wife m_Wife;
+
+	public Individual(String name, int age, Wife wife) {
+		this.m_Name = name;
+		this.m_Age = age;
+		this.m_Wife = wife;
+	}
+
+	public String getName() {
+		return m_Name;
+	}
+
+	public int getAge() {
+		return m_Age;
+	}
+
+	public Wife getWife() {
+		return m_Wife;
+	}
+}
+```
+
+## **Using Generic List as Nested Object**
+
+Aspose.Cells now also supports using a generic list as a nested object. Please check the screenshot of the output excel file generated with the following code. As you can see in the screenshot a Teacher object contains multiple nested student objects.
+
+![todo:image_alt_text](/java/cells/images/e2a219969d1d70bf-using-smart-markers_7.png)
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+// The path to the documents directory.
+String dataDir = "./";
+		
+// Create a designer workbook
+		Workbook workbook = new Workbook();
+		Worksheet worksheet = workbook.getWorksheets().get(0);
+
+		worksheet.getCells().get("A1").putValue("Teacher Name");
+		worksheet.getCells().get("A2").putValue("&=Teacher.Name");
+
+		worksheet.getCells().get("B1").putValue("Teacher Age");
+		worksheet.getCells().get("B2").putValue("&=Teacher.Age");
+
+		worksheet.getCells().get("C1").putValue("Student Name");
+		worksheet.getCells().get("C2").putValue("&=Teacher.Students.Name");
+
+		worksheet.getCells().get("D1").putValue("Student Age");
+		worksheet.getCells().get("D2").putValue("&=Teacher.Students.Age");
+
+		// Apply Style to A1:D1
+		Range range = worksheet.getCells().createRange("A1:D1");
+		Style style = workbook.createStyle();
+		style.getFont().setBold(true);
+		style.setForegroundColor(Color.getYellow());
+		style.setPattern(BackgroundType.SOLID);
+		StyleFlag flag = new StyleFlag();
+		flag.setAll(true);
+		range.applyStyle(style, flag);
+
+		// Initialize WorkbookDesigner object
+		WorkbookDesigner designer = new WorkbookDesigner();
+
+		// Load the template file
+		designer.setWorkbook(workbook);
+
+		ArrayList<Teacher> list = new ArrayList<>();
+
+		// Create the relevant student objects for the Teacher object
+		ArrayList<Person> students = new ArrayList<>();
+		students.add(new Person("Chen Zhao", 14));
+		students.add(new Person("Jamima Winfrey", 18));
+		students.add(new Person("Reham Smith", 15));
+
+		// Create a Teacher object
+		Teacher h1 = new Teacher("Mark John", 30, students);
+
+		// Create the relevant student objects for the Teacher object
+		students = new ArrayList<>();
+		students.add(new Person("Karishma Jathool", 16));
+		students.add(new Person("Angela Rose", 13));
+		students.add(new Person("Hina Khanna", 15));
+
+		// Create a Teacher object
+		Teacher h2 = new Teacher("Masood Shankar", 40, students);
+
+		// Add the objects to the list
+		list.add(h1);
+		list.add(h2);
+
+		// Specify the DataSource
+		designer.setDataSource("Teacher", list);
+
+		// Process the markers
+		designer.process();
+
+		// Autofit columns
+		worksheet.autoFitColumns();
+
+// Save the Excel file.
+designer.getWorkbook().save(dataDir + "UsingGenericList_out.xlsx");
+```
+
+```java
+package AsposeCellsExamples.SmartMarkers;
+
+import java.util.ArrayList;
+
+public class Teacher extends Person {
+	public Teacher(String name, int age, ArrayList<Person> students) {
+		super(name, age);
+		// TODO Auto-generated constructor stub\
+		m_Students = students;
+	}
+
+	
+	private ArrayList<Person> m_Students;
+
+
+	public ArrayList<Person> getStudents() {
+		return m_Students;
+	}
+}
+```
+
+```java
+package AsposeCellsExamples.SmartMarkers;
+
+public class Person {
+	private String m_Name;
+	private int m_Age;
+
+	public Person(String name, int age) {
+		this.m_Name = name;
+		this.m_Age = age;
+	}
+
+	public String getName() {
+		return m_Name;
+	}
+
+	public int getAge() {
+		return m_Age;
+	}
+
+}
+```
+
+## **Using HTML property of Smart Markers**
+
+The following sample code explains the use of the HTML property of the Smart Markers. When it will be processed, it will show "World" in "Hello World" as bold because of HTML \<b> tag.
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+// The path to the documents directory.
+String dataDir = "./";
+Workbook workbook = new Workbook();
+WorkbookDesigner designer = new WorkbookDesigner();
+designer.setWorkbook(workbook);
+workbook.getWorksheets().get(0).getCells().get("A1").putValue("&=$VariableArray(HTML)");
+designer.setDataSource("VariableArray",
+		new String[] { "Hello <b>World</b>", "Arabic", "Hindi", "Urdu", "French" });
+designer.process();
+workbook.save(dataDir + "UHProperty-out.xls");
+```
+
+## **Getting Notifications while Merging Data with Smart Markers**
+
+Sometimes, it may be required to get the notifications about the cell reference or the particular Smart Marker being processed before the completion. This can be achieved using the <a href="https://reference.aspose.com/cells/java/com.aspose.cells/workbookdesigner#setCallBack-com.aspose.cells.ISmartMarkerCallBack-" target="_blank" rel="nofollow noopener noreferrer">**WorkbookDesigner.CallBack**</a> property and <a href="https://reference.aspose.com/cells/java/com.aspose.cells/ISmartMarkerCallBack" target="_blank" rel="nofollow noopener noreferrer">**ISmartMarkerCallBack**</a>
+
+For sample code and detail explanation, please see this article.
+
+- [Getting Notifications while Merging Data with Smart Markers](/java/cells/getting-notifications-while-merging-data-with-smart-markers/)

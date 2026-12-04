@@ -1,0 +1,233 @@
+---
+title: "Add Pivot Table Row and Column Fields in Aspose.Cells for Java"
+sidebar_label: "Add Pivot Table Row and Column Fields in Aspose.Cells for Java"
+sidebar_key: "java-cells-pivot-table-add-row-and-column-fields"
+sidebar_position: 220
+description: "Learn how to add base fields to the row and column regions of a pivot table and control pivot field subtotals using PivotField.setSubtotals in Aspose.Cells for Java."
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-cells/Aspose.Cells-Doc-md"
+source_path: "english/java/developer-guide/pivot-tables/row-and-column-fields/_index.md"
+source_commit: "133720f1abbf66b2826b28562e1c74927dd77c26"
+source_sha256: "35caf85e3c16c51957c91aac58313089b97c14168126c1c2c0f5e120435d0a84"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/cells/java/pivot-table-add-row-and-column-fields/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-cells/Aspose.Cells-Doc-md/133720f1abbf66b2826b28562e1c74927dd77c26/english/java/developer-guide/pivot-tables/row-and-column-fields/_index.md"
+source_snapshot_sha256: "9a620186a16b87d198978fcb3f6e9e4da5da10002ab0f7e8a245207c4a6de3f0"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+## **Adding a Field to the Row or Column Region**
+
+The `PivotTable.addFieldToArea(int fieldType, String fieldName)` method moves a base field from the source data into one of the four pivot regions. The `fieldType` argument accepts one of the following `PivotFieldType` values.
+
+- `ROW` - fields placed vertically on the left
+- `COLUMN` - fields placed horizontally across the top
+- `DATA` - fields whose values are aggregated
+- `PAGE` - fields used as report filters
+  Field nesting order matters. Adding `Category` to the row region first and then `Item` produces a pivot whose outer grouping is `Category` and whose inner grouping is `Item`. Reversing the order reverses the hierarchy.
+
+## **Pivot Field Subtotals**
+
+The `PivotField.setSubtotals(int subtotalType, boolean shown)` method controls which subtotal rows appear for a pivot field. Each call toggles a single subtotal type independently. Passing `shown = true` displays the subtotal, while `shown = false` hides it. Because each call only affects one type, calling the method multiple times with different `subtotalType` values builds a custom subset of subtotals.
+The `PivotFieldSubtotalType` enum defines the available subtotal kinds.
+
+- `AUTOMATIC` - Aspose.Cells chooses the default selection (typically `SUM` for numeric fields)
+- `NONE` - suppress every subtotal row
+- `SUM`
+- `COUNT`
+- `AVERAGE`
+- `MAX`
+- `MIN`
+- `PRODUCT`
+- `STD_DEV`
+- `STD_DEVP`
+- `VAR`
+- `VARP`
+
+:::info
+Subtotals only render when there are two or more pivot fields in the row region (or in the column region). A single field has nothing meaningful to subtotal between, so `setSubtotals` calls have no visible effect in that case. This article therefore places two row fields (`Category` outer, `Item` inner) in every example so the subtotal boundary between each `Category` group is visible.
+:::
+
+## **Scenario 1 - Automatic (Default) Subtotals**
+
+When you do not call `setSubtotals` at all, Aspose.Cells applies the `AUTOMATIC` selection to numeric fields. The following example explicitly confirms this behavior by calling `setSubtotals(PivotFieldSubtotalType.AUTOMATIC, true)` on the outer `Category` row field.
+
+```java
+import com.aspose.cells.*;
+Workbook workbook = new Workbook();
+Worksheet worksheet = workbook.getWorksheets().get(0);
+worksheet.setName("Data");
+worksheet.getCells().get(0, 0).putValue("Category");
+worksheet.getCells().get(0, 1).putValue("Item");
+worksheet.getCells().get(0, 2).putValue("Year");
+worksheet.getCells().get(0, 3).putValue("Amount");
+worksheet.getCells().get(1, 0).putValue("Fruit");
+worksheet.getCells().get(1, 1).putValue("Apple");
+worksheet.getCells().get(1, 2).putValue(2020);
+worksheet.getCells().get(1, 3).putValue(100);
+worksheet.getCells().get(2, 0).putValue("Fruit");
+worksheet.getCells().get(2, 1).putValue("Apple");
+worksheet.getCells().get(2, 2).putValue(2021);
+worksheet.getCells().get(2, 3).putValue(150);
+worksheet.getCells().get(3, 0).putValue("Fruit");
+worksheet.getCells().get(3, 1).putValue("Banana");
+worksheet.getCells().get(3, 2).putValue(2020);
+worksheet.getCells().get(3, 3).putValue(80);
+worksheet.getCells().get(4, 0).putValue("Fruit");
+worksheet.getCells().get(4, 1).putValue("Banana");
+worksheet.getCells().get(4, 2).putValue(2021);
+worksheet.getCells().get(4, 3).putValue(90);
+worksheet.getCells().get(5, 0).putValue("Vegetable");
+worksheet.getCells().get(5, 1).putValue("Carrot");
+worksheet.getCells().get(5, 2).putValue(2020);
+worksheet.getCells().get(5, 3).putValue(50);
+worksheet.getCells().get(6, 0).putValue("Vegetable");
+worksheet.getCells().get(6, 1).putValue("Carrot");
+worksheet.getCells().get(6, 2).putValue(2021);
+worksheet.getCells().get(6, 3).putValue(60);
+worksheet.getCells().get(7, 0).putValue("Vegetable");
+worksheet.getCells().get(7, 1).putValue("Daikon");
+worksheet.getCells().get(7, 2).putValue(2020);
+worksheet.getCells().get(7, 3).putValue(40);
+worksheet.getCells().get(8, 0).putValue("Vegetable");
+worksheet.getCells().get(8, 1).putValue("Daikon");
+worksheet.getCells().get(8, 2).putValue(2021);
+worksheet.getCells().get(8, 3).putValue(45);
+PivotTable pivotTable = worksheet.getPivotTables().add("A1:D9", 2, 5);
+pivotTable.addFieldToArea(PivotFieldType.ROW, "Category");
+pivotTable.addFieldToArea(PivotFieldType.ROW, "Item");
+pivotTable.addFieldToArea(PivotFieldType.COLUMN, "Year");
+pivotTable.addFieldToArea(PivotFieldType.DATA, "Amount");
+PivotField categoryField = pivotTable.getRowFields().get(0);
+categoryField.setSubtotals(PivotFieldSubtotalType.AUTOMATIC, true);
+pivotTable.calculateData();
+workbook.save("output_automatic.xlsx");
+```
+
+## **Scenario 2 - Suppressing All Subtotals (None)**
+
+Calling `setSubtotals(PivotFieldSubtotalType.NONE, true)` removes every subtotal row from the pivot, leaving only the field rows and the grand total at the bottom. This is useful when you want the raw grouped data without any summary rows.
+
+```java
+import com.aspose.cells.*;
+Workbook workbook = new Workbook();
+Worksheet worksheet = workbook.getWorksheets().get(0);
+worksheet.setName("Data");
+String[] headers = { "Category", "Item", "Year", "Amount" };
+for (int j = 0; j < headers.length; j++)
+{
+    worksheet.getCells().get(0, j).putValue(headers[j]);
+}
+Object[][] data = {
+    { "Fruit",     "Apple",  2020, 100 },
+    { "Fruit",     "Apple",  2021, 150 },
+    { "Fruit",     "Banana", 2020, 80  },
+    { "Fruit",     "Banana", 2021, 90  },
+    { "Vegetable", "Carrot", 2020, 50  },
+    { "Vegetable", "Carrot", 2021, 60  },
+    { "Vegetable", "Daikon", 2020, 40  },
+    { "Vegetable", "Daikon", 2021, 45  }
+};
+for (int i = 0; i < data.length; i++)
+{
+    for (int j = 0; j < data[i].length; j++)
+    {
+        worksheet.getCells().get(i + 1, j).putValue(data[i][j]);
+    }
+}
+PivotTable pivotTable = worksheet.getPivotTables().add("A1:D9", 2, 5);
+pivotTable.addFieldToArea(PivotFieldType.ROW, "Category");
+pivotTable.addFieldToArea(PivotFieldType.ROW, "Item");
+pivotTable.addFieldToArea(PivotFieldType.COLUMN, "Year");
+pivotTable.addFieldToArea(PivotFieldType.DATA, "Amount");
+PivotField categoryField = pivotTable.getRowFields().get(0);
+categoryField.setSubtotals(PivotFieldSubtotalType.NONE, true);
+pivotTable.calculateData();
+workbook.save("output_none.xlsx");
+```
+
+## **Scenario 3 - Custom Subtotal Subset (Sum + Average)**
+
+You are not limited to a single subtotal type. Each `setSubtotals` call operates independently on one type, so calling the method twice - once with `SUM` and once with `AVERAGE` - produces a custom subset of two subtotal rows for each `Category` group.
+
+```java
+import com.aspose.cells.*;
+Workbook workbook = new Workbook();
+Worksheet worksheet = workbook.getWorksheets().get(0);
+worksheet.setName("Data");
+worksheet.getCells().get("A1").putValue("Category");
+worksheet.getCells().get("B1").putValue("Item");
+worksheet.getCells().get("C1").putValue("Year");
+worksheet.getCells().get("D1").putValue("Amount");
+worksheet.getCells().get(1, 0).putValue("Fruit");
+worksheet.getCells().get(1, 1).putValue("Apple");
+worksheet.getCells().get(1, 2).putValue(2020);
+worksheet.getCells().get(1, 3).putValue(100);
+worksheet.getCells().get(2, 0).putValue("Fruit");
+worksheet.getCells().get(2, 1).putValue("Apple");
+worksheet.getCells().get(2, 2).putValue(2021);
+worksheet.getCells().get(2, 3).putValue(150);
+worksheet.getCells().get(3, 0).putValue("Fruit");
+worksheet.getCells().get(3, 1).putValue("Banana");
+worksheet.getCells().get(3, 2).putValue(2020);
+worksheet.getCells().get(3, 3).putValue(80);
+worksheet.getCells().get(4, 0).putValue("Fruit");
+worksheet.getCells().get(4, 1).putValue("Banana");
+worksheet.getCells().get(4, 2).putValue(2021);
+worksheet.getCells().get(4, 3).putValue(90);
+worksheet.getCells().get(5, 0).putValue("Vegetable");
+worksheet.getCells().get(5, 1).putValue("Carrot");
+worksheet.getCells().get(5, 2).putValue(2020);
+worksheet.getCells().get(5, 3).putValue(50);
+worksheet.getCells().get(6, 0).putValue("Vegetable");
+worksheet.getCells().get(6, 1).putValue("Carrot");
+worksheet.getCells().get(6, 2).putValue(2021);
+worksheet.getCells().get(6, 3).putValue(60);
+worksheet.getCells().get(7, 0).putValue("Vegetable");
+worksheet.getCells().get(7, 1).putValue("Daikon");
+worksheet.getCells().get(7, 2).putValue(2020);
+worksheet.getCells().get(7, 3).putValue(40);
+worksheet.getCells().get(8, 0).putValue("Vegetable");
+worksheet.getCells().get(8, 1).putValue("Daikon");
+worksheet.getCells().get(8, 2).putValue(2021);
+worksheet.getCells().get(8, 3).putValue(45);
+PivotTableCollection pivotTables = worksheet.getPivotTables();
+PivotTable pivotTable = pivotTables.add("A1:D9", 2, 5);
+pivotTable.addFieldToArea(PivotFieldType.ROW, "Category");
+pivotTable.addFieldToArea(PivotFieldType.ROW, "Item");
+pivotTable.addFieldToArea(PivotFieldType.COLUMN, "Year");
+pivotTable.addFieldToArea(PivotFieldType.DATA, "Amount");
+PivotField categoryField = pivotTable.getRowFields().get(0);
+categoryField.setSubtotals(PivotFieldSubtotalType.SUM, true);
+categoryField.setSubtotals(PivotFieldSubtotalType.AVERAGE, true);
+pivotTable.calculateData();
+workbook.save("output_custom.xlsx");
+```
+
+## **Recap**
+
+The three scenarios differ in one thing only: the setSubtotals calls. Everything else - the dataset, the fields, and the areas they are assigned to - is identical, which is what makes the layouts directly comparable.
+
+- **Placing fields.** `PivotTable.addFieldToArea(PivotFieldType.ROW, fieldName)` moves a source column into a region. Within one region the order of the calls is the display order, so the first call becomes the outermost group. Subtotals need two or more fields in the same region: with a single field there is nothing between the groups to subtotal.
+- **Scenario 1 - automatic subtotals.** Leaving setSubtotals uncalled leaves the choice to Excel, which applies its own default subtotal to numeric fields. Calling setSubtotals with `PivotFieldSubtotalType.AUTOMATIC` records that choice explicitly instead of leaving it implicit.
+- **Scenario 2 - no subtotals.** setSubtotals with `PivotFieldSubtotalType.NONE` switches the default subtotal off, so the pivot keeps the field rows and the grand total but drops the subtotal rows Excel would otherwise insert between them.
+- **Scenario 3 - a chosen subset.** Each call toggles exactly one subtotal type, and calls accumulate rather than reset one another. Calling it once with `PivotFieldSubtotalType.SUM` and once with `PivotFieldSubtotalType.AVERAGE` therefore leaves both enabled, and the pivot renders a Sum subtotal, an Average subtotal, and a grand total.
+
+:::info
+Nothing about subtotals is specific to the row region. The same setSubtotals calls on a field taken from `PivotTable.ColumnFields` produce the same three layouts on the column axis, because the setting belongs to the pivot field rather than to the axis it sits on.
+:::
+
+## **Related Articles**
+
+- [Page Fields in Pivot Tables](/java/cells/add-page-field-in-pivot-table/)
+- [Refreshing Pivot Tables in Aspose.Cells for Java](/java/cells/refresh-pivot-table/)
+- [Applying Styles to Pivot Tables](/java/cells/apply-style-to-pivot-table/)

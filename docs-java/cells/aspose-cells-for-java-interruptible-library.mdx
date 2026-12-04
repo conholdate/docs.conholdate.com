@@ -1,0 +1,83 @@
+---
+title: "Aspose.Cells for Java - Interruptible Library"
+sidebar_label: "Aspose.Cells for Java - Interruptible Library"
+sidebar_key: "java-cells-aspose-cells-for-java-interruptible-library"
+sidebar_position: 1090
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-cells/Aspose.Cells-Doc-md"
+source_path: "english/java/developer-guide/technical-articles/aspose-cells-for-java-interruptible-library/_index.md"
+source_commit: "133720f1abbf66b2826b28562e1c74927dd77c26"
+source_sha256: "f73b0e4c96ba05874a6b39e4de1872f72ee24da1a4968bf91ca752b9dbb478de"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/cells/java/aspose-cells-for-java-interruptible-library/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-cells/Aspose.Cells-Doc-md/133720f1abbf66b2826b28562e1c74927dd77c26/english/java/developer-guide/technical-articles/aspose-cells-for-java-interruptible-library/_index.md"
+source_snapshot_sha256: "340c62f0456681ffbe49ef716f11043a1f3debff3088e2c336f81be19d97e9e4"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+:::info
+Aspose.Cells for Java supports interrupting loading/saving processes while working with large Excel files. Sometimes, you want to make the libraries/components interruptible. This would surely improve the efficiency and reliability of your services/processes. You can reliably give up on a conversion partway through when you discover it is taking too long. That would save the CPU usage, RAM, etc. It means you don't have to take drastic steps like killing the whole server just to cancel the conversion.
+:::
+
+## **Example:**
+
+The following program shows how to interrupt the save process using **InterruptMonitor.interrupt()** method.
+
+\[**Java**]
+
+```java
+//Create a new Workbook  
+final Workbook wb = new Workbook();
+
+// Get the Worksheets
+WorksheetCollection wss = wb.getWorksheets();
+
+// Run a loop to fill sheet cells with data
+for (int i = 0; i < 50; i++) {
+    Worksheet sheet = wss.get(wss.add());
+    Cells cells = sheet.getCells();
+    for (int row = 0; row < 5000; row++) {
+        for (int col = 0; col < 10; col++) {
+            cells.get(row, col).setValue(i * 5000 + row * 500 + col);
+        }
+    }
+}
+
+final InterruptMonitor monitor = new InterruptMonitor();
+wb.setInterruptMonitor(monitor);
+
+new Thread(new Runnable() {
+    public void run() {
+        try {
+            Thread.sleep(Math.round(Math.random() * 3000));
+        } catch (InterruptedException e) {
+        }
+        // Interrupt the process
+        monitor.interrupt();
+        System.out.println("Interrupting the save thread at "
+                + System.currentTimeMillis());
+    }
+}).start();
+
+try {
+    wb.save("makeinterrupted.xlsx", FileFormatType.XLSX);
+} catch (CellsException e) {
+    if (e.getCode() == ExceptionType.INTERRUPTED) {
+        System.out.println(e.getMessage());
+        System.out.println("The save thread finishes at "
+                + System.currentTimeMillis());
+    } else {
+        throw e;
+    }
+}
+```

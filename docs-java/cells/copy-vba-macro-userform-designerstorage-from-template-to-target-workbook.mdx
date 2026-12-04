@@ -1,0 +1,119 @@
+---
+title: "Copy VBA Macro UserForm DesignerStorage from Template to Target Workbook"
+sidebar_label: "Copy VBA Macro UserForm DesignerStorage from Template to Target Workbook"
+sidebar_key: "java-cells-copy-vba-macro-userform-designerstorage-from-template-to-target-workbook"
+sidebar_position: 60
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-cells/Aspose.Cells-Doc-md"
+source_path: "english/java/developer-guide/macro-project/copy-vba-macro-userform-designerstorage-from-template-to-target-workbook/_index.md"
+source_commit: "133720f1abbf66b2826b28562e1c74927dd77c26"
+source_sha256: "d8209889ea5a11a323c3d231a9683a4571bc0af9911665dd03b2a084931093a1"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/cells/java/copy-vba-macro-userform-designerstorage-from-template-to-target-workbook/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-cells/Aspose.Cells-Doc-md/133720f1abbf66b2826b28562e1c74927dd77c26/english/java/developer-guide/macro-project/copy-vba-macro-userform-designerstorage-from-template-to-target-workbook/_index.md"
+source_snapshot_sha256: "e7cf6922cf7d71eefd68d97400961f5092e14058333ff4656ff113d961d98cc0"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+## **Possible Usage Scenarios**
+
+Aspose.Cells allows you to copy the VBA project from one Excel file into another Excel file. VBA project consists of various types of modules i.e. Document, Procedural, Designer etc. All modules can be copied with simple code but for Designer module, there is some extra data called Designer Storage that needs to be accessed or copied. The following two methods deal with Designer Storage.
+
+- <a href="https://reference.aspose.com/cells/java/com.aspose.cells/vbamodulecollection#getDesignerStorage-java.lang.String-" target="_blank" rel="nofollow noopener noreferrer">**VbaModuleCollection.GetDesignerStorage()**</a>
+- <a href="https://reference.aspose.com/cells/java/com.aspose.cells/vbamodulecollection#addDesignerStorage-java.lang.String-byte---" target="_blank" rel="nofollow noopener noreferrer">**VbaModuleCollection.AddDesignerStorage()**</a>
+
+## **Copy VBA Macro UserForm DesignerStorage from Template to Target Workbook**
+
+Please see the following sample code. It copies the VBA project from the <a href="https://docs.aspose.com/cells/java/copy-vba-macro-userform-designerstorage-from-template-to-target-workbook/50528367.xlsm" target="_blank" rel="nofollow noopener noreferrer">template Excel file</a> into an empty workbook and saves it as the <a href="https://docs.aspose.com/cells/java/copy-vba-macro-userform-designerstorage-from-template-to-target-workbook/50528366.xlsm" target="_blank" rel="nofollow noopener noreferrer">output Excel file</a>. If you open the VBA project inside the template Excel file, you will see a User Form as shown below. The User Form consists of Designer Storage, so it will be copied using <a href="https://reference.aspose.com/cells/java/com.aspose.cells/vbamodulecollection#getDesignerStorage-java.lang.String-" target="_blank" rel="nofollow noopener noreferrer">**VbaModuleCollection.GetDesignerStorage()**</a> and <a href="https://reference.aspose.com/cells/java/com.aspose.cells/vbamodulecollection#addDesignerStorage-java.lang.String-byte---" target="_blank" rel="nofollow noopener noreferrer">**VbaModuleCollection.AddDesignerStorage()**</a> methods.
+
+![todo:image_alt_text](/java/cells/images/192b6ae78dac8aec-copy-vba-macro-userform-designerstorage-from-template-to-target-workbook_1.png)
+
+The following screenshot shows the output Excel file and its contents which were copied from the template Excel file. When you click on the Button 1, it opens up the VBA User Form which itself has a command button that shows a message box on clicking.
+
+![todo:image_alt_text](/java/cells/images/fcf4c6e79cb87f9a-copy-vba-macro-userform-designerstorage-from-template-to-target-workbook_2.png)
+
+## **Sample Code**
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+String srcDir = "./";
+String outDir = "./";
+//Create empty target workbook
+Workbook target = new Workbook();
+ 
+//Load the Excel file containing VBA-Macro Designer User Form
+Workbook templateFile = new Workbook(srcDir + "sampleDesignerForm.xlsm");
+ 
+//Copy all template worksheets to target workboook
+int sheetCount = templateFile.getWorksheets().getCount();
+
+for(int idx=0; idx<sheetCount; idx++)
+{
+	Worksheet ws = templateFile.getWorksheets().get(idx);
+	
+	if (ws.getType() == SheetType.WORKSHEET)
+	{
+		Worksheet s = target.getWorksheets().add(ws.getName());
+		s.copy(ws);
+ 
+		//Put message in cell A2 of the target worksheet
+		s.getCells().get("A2").putValue("VBA Macro and User Form copied from template to target.");
+	}
+}//for
+	 
+//-----------------------------------------------
+ 
+//Copy the VBA-Macro Designer UserForm from Template to Target
+int modCount = templateFile.getWorksheets().getCount();
+
+for(int idx=0; idx<modCount; idx++)
+{
+	VbaModule vbaItem = templateFile.getVbaProject().getModules().get(idx);
+	
+	if (vbaItem.getName().equals("ThisWorkbook"))
+	{
+		//Copy ThisWorkbook module code
+		target.getVbaProject().getModules().get("ThisWorkbook").setCodes(vbaItem.getCodes());
+	}
+	else
+	{
+		//Copy other modules code and data
+		System.out.println(vbaItem.getName());
+ 
+		int vbaMod = 0;
+		Worksheet sheet = target.getWorksheets().getSheetByCodeName(vbaItem.getName());
+		if (sheet == null)
+		{
+			vbaMod = target.getVbaProject().getModules().add(vbaItem.getType(), vbaItem.getName());
+		}
+		else
+		{
+			vbaMod = target.getVbaProject().getModules().add(sheet);
+		}
+ 
+		target.getVbaProject().getModules().get(vbaMod).setCodes(vbaItem.getCodes());
+ 
+		if ((vbaItem.getType() == VbaModuleType.DESIGNER))
+		{
+			//Get the data of the user form i.e. designer storage
+			byte[] designerStorage = templateFile.getVbaProject().getModules().getDesignerStorage(vbaItem.getName());
+ 
+			//Add the designer storage to target Vba Project
+			target.getVbaProject().getModules().addDesignerStorage(vbaItem.getName(), designerStorage);
+		}
+	}//else
+}//for
+ 
+//Save the target workbook
+target.save(outDir + "outputDesignerForm.xlsm", SaveFormat.XLSM);
+```

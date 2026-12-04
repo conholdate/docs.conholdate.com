@@ -1,0 +1,135 @@
+---
+title: "Find Query Tables and List Objects related to External Data Connections"
+sidebar_label: "Find Query Tables and List Objects related to External Data Connections"
+sidebar_key: "java-cells-find-query-tables-and-list-objects-related-to-external-data-connections"
+sidebar_position: 20
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-cells/Aspose.Cells-Doc-md"
+source_path: "english/java/developer-guide/tables/find-query-tables-and-list-objects-related-to-external-data-connections/_index.md"
+source_commit: "133720f1abbf66b2826b28562e1c74927dd77c26"
+source_sha256: "b5d30215beb43ec67ffc30fb768525eb8633cee125e186af47c880c3ff3ad0b3"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/cells/java/find-query-tables-and-list-objects-related-to-external-data-connections/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-cells/Aspose.Cells-Doc-md/133720f1abbf66b2826b28562e1c74927dd77c26/english/java/developer-guide/tables/find-query-tables-and-list-objects-related-to-external-data-connections/_index.md"
+source_snapshot_sha256: "4e49c4bca59733f7a8fd237286eed4e7918bc2f10fed0bc7526de80f5a5bbfa7"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+## **Find Query Tables and List Objects related to External Data Connections**
+
+Sometimes, you need to find Query Tables and List Objects related to an External Data Connection. Query Tables are related to an External Data Connection object with a Connection Id, while List Objects are related to a Query Table.
+
+The following sample code explains how you can find Query Tables and List Objects related to an External Data Connection. The code uses the <a href="https://docs.aspose.com/cells/java/find-query-tables-and-list-objects-related-to-external-data-connections/5472550.xlsm" target="_blank" rel="nofollow noopener noreferrer">sample Excel file</a>, which you can download from the provided link. You can also see the output of this sample code at the bottom of this article.
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+public static void main(String[] args) throws Exception {
+	// The path to the documents directory
+	String dataDir = "./";
+
+	// Load workbook object
+	Workbook workbook = new Workbook(dataDir + "sample.xlsm");
+
+	// Check all the connections inside the workbook
+	for (int i = 0; i < workbook.getDataConnections().getCount(); i++) {
+		ExternalConnection externalConnection = workbook.getDataConnections().get(i);
+		System.out.println("connection: " + externalConnection.getName());
+		PrintTables(workbook, externalConnection);
+		System.out.println();
+	}
+}
+
+public static void PrintTables(Workbook workbook, ExternalConnection ec) {
+	// Iterate all the worksheets
+	for (int j = 0; j < workbook.getWorksheets().getCount(); j++) {
+		Worksheet worksheet = workbook.getWorksheets().get(j);
+
+		// Check all the query tables in a worksheet
+		for (int k = 0; k < worksheet.getQueryTables().getCount(); k++) {
+			QueryTable qt = worksheet.getQueryTables().get(k);
+
+			// Check if query table is related to this external connection
+			if (ec.getId() == qt.getConnectionId() && qt.getConnectionId() >= 0) {
+				// Print the query table name and print its "Refers To"
+				// range
+				System.out.println("querytable " + qt.getName());
+				String n = qt.getName().replace('+', '_').replace('=', '_');
+				Name name = workbook.getWorksheets().getNames().get("'" + worksheet.getName() + "'!" + n);
+				if (name != null) {
+					Range range = name.getRange();
+					if (range != null) {
+						System.out.println("Refers To: " + range.getRefersTo());
+					}
+				}
+			}
+		}
+
+		// Iterate all the list objects in this worksheet
+		for (int k = 0; k < worksheet.getListObjects().getCount(); k++) {
+			ListObject table = worksheet.getListObjects().get(k);
+
+			// Check the data source type if it is query table
+			if (table.getDataSourceType() == TableDataSourceType.QUERY_TABLE) {
+				// Access the query table related to list object
+				QueryTable qt = table.getQueryTable();
+
+				// Check if query table is related to this external
+				// connection
+				if (ec.getId() == qt.getConnectionId() && qt.getConnectionId() >= 0) {
+					// Print the query table name and print its refersto
+					// range
+					System.out.println("querytable " + qt.getName());
+					System.out.println("Table " + table.getDisplayName());
+					System.out.println("refersto: " + worksheet.getName() + "!"
+							+ CellsHelper.cellIndexToName(table.getStartRow(), table.getStartColumn()) + ":"
+							+ CellsHelper.cellIndexToName(table.getEndRow(), table.getEndColumn()));
+				}
+			}
+		}
+	}
+}// end-PrintTables
+```
+
+## **Console Output**
+
+Here is the console output of the above sample code using this <a href="https://docs.aspose.com/cells/java/find-query-tables-and-list-objects-related-to-external-data-connections/5472550.xlsm" target="_blank" rel="nofollow noopener noreferrer">sample Excel file</a>.
+
+```java
+connection: AAPL Connection
+
+querytable hp?s=AAPL+Historical+Prices
+
+refersto: =Sheet1!$Q$1:$W$69
+
+connection: BOSL066360W7_SQLEXPRESS Test
+
+querytable BOSL066360W7_SQLEXPRESS Test
+
+Table Table_BOSL066360W7_SQLEXPRESS_Test
+
+refersto: Sheet1!A1:B3
+
+connection: BOSL066360W7_SQLEXPRESS Test1
+
+querytable BOSL066360W7_SQLEXPRESS Test_1
+
+Table Table_BOSL066360W7_SQLEXPRESS_Test_1
+
+refersto: Sheet1!D1:E2
+
+connection: UWTI Connection
+
+querytable hp?s=UWTI+Historical+Prices
+
+refersto: =Sheet1!$H$1:$N$69
+```

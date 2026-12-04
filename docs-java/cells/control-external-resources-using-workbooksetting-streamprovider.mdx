@@ -1,0 +1,106 @@
+---
+title: "Control External Resources using WorkbookSetting.StreamProvider"
+sidebar_label: "Control External Resources using WorkbookSetting.StreamProvider"
+sidebar_key: "java-cells-control-external-resources-using-workbooksetting-streamprovider"
+sidebar_position: 10
+description: ""
+product: "cells"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-cells/Aspose.Cells-Doc-md"
+source_path: "english/java/developer-guide/workbook-settings/control-external-resources-using-workbooksetting-streamprovider/_index.md"
+source_commit: "133720f1abbf66b2826b28562e1c74927dd77c26"
+source_sha256: "1e6122adf4850b1cd85e9d329edf60ed5e1bb00e71a7c3bf62ad73c59d32f707"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/cells/java/control-external-resources-using-workbooksetting-streamprovider/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-cells/Aspose.Cells-Doc-md/133720f1abbf66b2826b28562e1c74927dd77c26/english/java/developer-guide/workbook-settings/control-external-resources-using-workbooksetting-streamprovider/_index.md"
+source_snapshot_sha256: "cc1155084cae75e5e0d709be9d420c83c421d3c32f88e86a210fd52b627b2b1b"
+---
+
+:::info
+Aspose.Cells for Java is included in Conholdate.Total for Java.
+:::
+
+
+## **Possible Usage Scenarios**
+
+Sometimes, your Excel file contains external resources e.g. linked images, etc. Aspose.Cells allows you to control these external resources using <a href="https://reference.aspose.com/cells/java/com.aspose.cells/workbooksettings#setStreamProvider-com.aspose.cells.IStreamProvider-" target="_blank" rel="nofollow noopener noreferrer">Workbook.Settings.StreamProvider</a> which takes the implementation of <a href="https://reference.aspose.com/cells/java/com.aspose.cells/IStreamProvider" target="_blank" rel="nofollow noopener noreferrer">IStreamProvider</a> interface. Whenever you will try to render your worksheet containing external resources e.g. linked images, the methods of <a href="https://reference.aspose.com/cells/java/com.aspose.cells/IStreamProvider" target="_blank" rel="nofollow noopener noreferrer">IStreamProvider</a> interface will be invoked which will enable you to take appropriate actions for your external resources.
+
+## **Control External Resources using WorkbookSetting.StreamProvider**
+
+The following sample code explains the usage of <a href="https://reference.aspose.com/cells/java/com.aspose.cells/workbooksettings#setStreamProvider-com.aspose.cells.IStreamProvider-" target="_blank" rel="nofollow noopener noreferrer">Workbook.Settings.StreamProvider</a>. It loads the <a href="https://docs.aspose.com/cells/java/control-external-resources-using-workbooksetting-streamprovider/61767877.xlsx" target="_blank" rel="nofollow noopener noreferrer">sample Excel file</a> containing a linked image. The code replaces the linked image with <a href="https://docs.aspose.com/cells/java/control-external-resources-using-workbooksetting-streamprovider/61767874.png" target="_blank" rel="nofollow noopener noreferrer">Aspose Logo</a> and renders the entire sheet into a single image using <a href="https://reference.aspose.com/cells/java/com.aspose.cells/SheetRender" target="_blank" rel="nofollow noopener noreferrer">SheetRender</a> class. The following screenshot shows the sample Excel file and its <a href="https://docs.aspose.com/cells/java/control-external-resources-using-workbooksetting-streamprovider/61767874.png" target="_blank" rel="nofollow noopener noreferrer">rendered output image</a> for a reference. As you can see, the broken linked image is replaced with Aspose Logo.
+
+![todo:image_alt_text](/java/cells/images/66a36e46cfea043f-control-external-resources-using-workbooksetting-streamprovider_1.png)
+
+## **Sample Code**
+
+```java
+// For complete examples and data files, please go to https://github.com/aspose-cells/Aspose.Cells-for-Java
+//Implementation of IStreamProvider
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+
+class SP implements IStreamProvider
+{
+	public void closeStream(StreamProviderOptions arg0) throws Exception {
+	}
+
+	public void initStream(StreamProviderOptions options) throws Exception {
+
+		//Open the filestream of Aspose Logo and assign it to StreamProviderOptions.Stream property
+		File imgFile = new File("sampleControlExternalResourcesUsingWorkbookSetting_StreamProvider.png");
+
+		byte[] bts = new byte[(int) imgFile.length()];
+
+		FileInputStream fin = new FileInputStream(imgFile);
+		fin.read(bts);
+		fin.close();
+
+		ByteArrayOutputStream baout = new ByteArrayOutputStream();
+		baout.write(bts);
+		baout.close();
+		
+		options.setStream(baout);
+	}
+}
+
+
+public void Run() throws Exception {
+	System.out.println("Aspose.Cells for Java Version: " + CellsHelper.getVersion());
+
+	String srcDir = "./";
+	String outDir = "./";
+
+	//Load sample Excel file containing the external resource e.g. linked image etc.
+	Workbook wb = new Workbook(srcDir + "sampleControlExternalResourcesUsingWorkbookSetting_StreamProvider.xlsx");
+
+	//Provide your implementation of IStreamProvider
+	wb.getSettings().setStreamProvider(new SP());
+
+	//Access first worksheet
+	Worksheet ws = wb.getWorksheets().get(0);
+
+	//Specify image or print options, we need one page per sheet and png output
+	ImageOrPrintOptions opts = new ImageOrPrintOptions();
+	opts.setOnePagePerSheet(true);
+	opts.setImageType(ImageType.PNG);
+
+	//Create sheet render by passing required parameters
+	SheetRender sr = new SheetRender(ws, opts);
+
+	//Convert your entire worksheet into png image
+	sr.toImage(0, outDir + "outputControlExternalResourcesUsingWorkbookSettingStreamProvider.png");
+
+	// Print the message
+	System.out.println("ControlExternalResourcesUsingWorkbookSetting_StreamProvider executed successfully.");
+}
+
+public static void main(String[] args) throws Exception {
+	new ControlExternalResourcesUsingWorkbookSetting_StreamProvider().Run();
+}
+```
