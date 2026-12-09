@@ -76,6 +76,7 @@ const config = {
         path: "docs-java",
         routeBasePath: "java",
         sidebarPath: require.resolve("./sidebars-java.js"),
+        sidebarItemsGenerator: require("./sidebars-java-pdf"),
         lastVersion: "current",
         versions: {
           current: {
