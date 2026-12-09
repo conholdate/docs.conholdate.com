@@ -1,10 +1,9 @@
-const chapters = require("./sidebars-cells-chapters.json");
-
-module.exports = function createCellsSidebar(platform, fallback) {
-  return async function generateCellsSidebar(args) {
+module.exports = function createChapterSidebar(chaptersByProduct, fallback) {
+  return async function generateChapterSidebar(args) {
     const generate = fallback ?? args.defaultSidebarItemsGenerator;
     const generated = await generate(args);
-    if (args.item.dirName !== "cells" || args.version.versionName !== "current") {
+    const chapters = chaptersByProduct[args.item.dirName];
+    if (!chapters || args.version.versionName !== "current") {
       return generated;
     }
 
@@ -71,7 +70,7 @@ module.exports = function createCellsSidebar(platform, fallback) {
     }
 
     return [
-      ...chapters[platform].map(render).filter(Boolean),
+      ...chapters.map(render).filter(Boolean),
       ...generated.map(remaining).filter(Boolean)
     ];
   };
