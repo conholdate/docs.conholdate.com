@@ -57,6 +57,7 @@ const config = {
         path: "docs-net",
         routeBasePath: "net",
         sidebarPath: require.resolve("./sidebars-net.js"),
+        sidebarItemsGenerator: require("./sidebars-cells")("net"),
         lastVersion: "current",
         versions: {
           current: {
@@ -76,7 +77,7 @@ const config = {
         path: "docs-java",
         routeBasePath: "java",
         sidebarPath: require.resolve("./sidebars-java.js"),
-        sidebarItemsGenerator: require("./sidebars-java-pdf"),
+        sidebarItemsGenerator: require("./sidebars-cells")("java", require("./sidebars-java-pdf")),
         lastVersion: "current",
         versions: {
           current: {
