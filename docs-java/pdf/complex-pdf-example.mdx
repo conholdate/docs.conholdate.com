@@ -1,0 +1,101 @@
+---
+title: "Creating a complex PDF"
+sidebar_label: "Creating a complex PDF"
+sidebar_key: "java-pdf-complex-pdf-example"
+sidebar_position: 100
+description: ""
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/pdf/java"
+source_path: "pdf/java/complex-pdf-example.html"
+source_commit: ""
+source_sha256: "abf680d7a7da157a68e03e6401ef3bd1b9c0f5bcb3219c8ed1ed3060fe618c4c"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/pdf/java/complex-pdf-example/"
+source_snapshot_sha256: "ec19012635e2758e30945a3da22c625b0178eed23f7ed0ea77d8498edbdb0397"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+The [Hello World](/java/pdf/hello-world-example/) example covers the simplest PDF creation path. This example builds on that workflow and creates a richer document that combines graphics, text, and tabular content.
+
+To create a more complex PDF document in Java:
+
+1. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and add a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a>.
+2. Add an image to the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> with `page.addImage(...)` and a target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/rectangle/" target="_blank" rel="nofollow noopener noreferrer">Rectangle</a>.
+3. Create a header <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textfragment/" target="_blank" rel="nofollow noopener noreferrer">TextFragment</a> and set its font, size, alignment, and <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/position/" target="_blank" rel="nofollow noopener noreferrer">Position</a>.
+4. Create a second <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textfragment/" target="_blank" rel="nofollow noopener noreferrer">TextFragment</a> for the description paragraph.
+5. Build a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/table/" target="_blank" rel="nofollow noopener noreferrer">Table</a> with borders, padding, and header styling.
+6. Add generated schedule rows to the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/table/" target="_blank" rel="nofollow noopener noreferrer">Table</a>.
+7. Append the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/table/" target="_blank" rel="nofollow noopener noreferrer">Table</a> to the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> paragraphs.
+8. Save the output PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+
+The following Java code is based on `GetStartedExamples.java`.
+
+```java
+public static void complexExample(Path imageFile, Path outputFile) {
+    try (Document document = new Document()) {
+        Page page = document.getPages().add();
+
+        page.addImage(imageFile.toString(), new Rectangle(20, 730, 120, 830, true));
+
+        TextFragment header = new TextFragment("New ferry routes in Fall 2029");
+        header.getTextState().setFont(FontRepository.findFont("Arial"));
+        header.getTextState().setFontSize(24);
+        header.setHorizontalAlignment(HorizontalAlignment.Center);
+        header.setPosition(new Position(130, 720));
+        page.getParagraphs().add(header);
+
+        String descriptionText = "Visitors must buy tickets online and tickets are limited to 5,000 per day. "
+                + "Ferry service is operating at half capacity and on a reduced schedule. "
+                + "Expect lineups.";
+        TextFragment description = new TextFragment(descriptionText);
+        description.getTextState().setFont(FontRepository.findFont("Times New Roman"));
+        description.getTextState().setFontSize(14);
+        description.setHorizontalAlignment(HorizontalAlignment.Left);
+        page.getParagraphs().add(description);
+
+        page.getParagraphs().add(createScheduleTable());
+
+        document.save(outputFile.toString());
+    }
+}
+```
+
+The same example uses a helper method to prepare the schedule table with header formatting and generated departure times:
+
+```java
+private static Table createScheduleTable() {
+    Table table = new Table();
+    table.setColumnWidths("200 200");
+    table.setBorder(new BorderInfo(BorderSide.Box, 1.0f, Color.getDarkSlateGray()));
+    table.setDefaultCellBorder(new BorderInfo(BorderSide.Box, 0.5f, Color.getBlack()));
+    table.setDefaultCellPadding(new MarginInfo(4.5, 4.5, 4.5, 4.5));
+    table.getMargin().setBottom(10);
+    table.getDefaultCellTextState().setFont(FontRepository.findFont("Helvetica"));
+
+    Row headerRow = table.getRows().add();
+    Cell departsCityCell = headerRow.getCells().add("Departs City");
+    Cell departsIslandCell = headerRow.getCells().add("Departs Island");
+    styleHeaderCell(departsCityCell);
+    styleHeaderCell(departsIslandCell);
+
+    Duration time = Duration.ofHours(6);
+    Duration increment = Duration.ofMinutes(30);
+    for (int index = 0; index < 10; index++) {
+        Row dataRow = table.getRows().add();
+        dataRow.getCells().add(formatTime(time));
+        time = time.plus(increment);
+        dataRow.getCells().add(formatTime(time));
+    }
+
+    return table;
+}
+```
