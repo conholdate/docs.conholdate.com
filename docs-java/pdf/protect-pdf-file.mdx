@@ -1,0 +1,133 @@
+---
+title: "Protect PDF Files in Java"
+sidebar_label: "Protect PDF Files in Java"
+sidebar_key: "java-pdf-protect-pdf-file"
+sidebar_position: 100
+description: ""
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/pdf/java"
+source_path: "pdf/java/protect-pdf-file.html"
+source_commit: ""
+source_sha256: "8eaeda9e9d361fa7fd8e70b29dbabfb5a31e2350a500fc2adf9d07030f4c3a73"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/pdf/java/protect-pdf-file/"
+source_snapshot_sha256: "8082cb1982a60378c1f29c023fa223fc63fc70170483dd04f252ef3a9b5c1579"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Aspose.PDF for Java provides several APIs for securing PDF files with passwords and permissions.
+
+## Protect PDF documents in Java {#protect-pdf-documents-in-java}
+
+The examples in `ProtectDocumentExamples.java` demonstrate how to:
+
+1. Apply encryption to a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> with user and owner passwords.
+2. Restrict permissions with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/documentprivilege/" target="_blank" rel="nofollow noopener noreferrer">DocumentPrivilege</a>.
+3. Choose a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/cryptoalgorithm/" target="_blank" rel="nofollow noopener noreferrer">CryptoAlgorithm</a> for the protected <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+4. Decrypt a protected <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+5. Change existing passwords on the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+6. Test candidate passwords with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/pdffileinfo/" target="_blank" rel="nofollow noopener noreferrer">PdfFileInfo</a> and <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+
+## Encrypt a PDF with restricted privileges {#encrypt-a-pdf-with-restricted-privileges}
+
+```java
+public static void encryptPassword(Path inputFile, Path outputFile) {
+    Document document = new Document(inputFile.toString());
+    try {
+        DocumentPrivilege documentPrivilege = DocumentPrivilege.getForbidAll();
+        documentPrivilege.setAllowScreenReaders(true);
+
+        document.encrypt(
+                USER_PASSWORD,
+                OWNER_PASSWORD,
+                documentPrivilege,
+                CryptoAlgorithm.AESx128,
+                false);
+        document.save(outputFile.toString());
+    } finally {
+        document.close();
+    }
+}
+```
+
+## Encrypt a PDF file {#encrypt-a-pdf-file}
+
+```java
+public static void encryptPdfFile(Path inputFile, Path outputFile) {
+    Document document = new Document(inputFile.toString());
+    try {
+        document.encrypt(
+                USER_PASSWORD,
+                OWNER_PASSWORD,
+                DocumentPrivilege.getAllowAll(),
+                CryptoAlgorithm.RC4x128,
+                false);
+        document.save(outputFile.toString());
+    } finally {
+        document.close();
+    }
+}
+```
+
+## Decrypt a protected PDF {#decrypt-a-protected-pdf}
+
+```java
+public static void decryptPdfFile(Path inputFile, Path outputFile) {
+    Document document = new Document(inputFile.toString(), USER_PASSWORD);
+    try {
+        document.decrypt();
+        document.save(outputFile.toString());
+    } finally {
+        document.close();
+    }
+}
+```
+
+## Change passwords {#change-passwords}
+
+```java
+public static void changePassword(Path inputFile, Path outputFile) {
+    Document document = new Document(inputFile.toString(), OWNER_PASSWORD);
+    try {
+        document.changePasswords(OWNER_PASSWORD, "newuser", "newowner");
+        document.save(outputFile.toString());
+    } finally {
+        document.close();
+    }
+}
+```
+
+## Determine the correct password from a list {#determine-the-correct-password-from-a-list}
+
+```java
+public static void determineCorrectPasswordFromList(Path inputFile) {
+    try (PdfFileInfo info = new PdfFileInfo(inputFile.toString())) {
+        System.out.println("File is password protected: " + info.isEncrypted());
+    }
+    String[] passwords = {"test", "test1", "test2", "test3", USER_PASSWORD};
+    for (String password : passwords) {
+        try {
+            Document document = new Document(inputFile.toString(), password);
+            try {
+                int pageCount = document.getPages().size();
+                if (pageCount > 0) {
+                    System.out.println("Password '" + password + "' is correct. Pages: " + pageCount);
+                }
+            } finally {
+                document.close();
+            }
+        } catch (InvalidPasswordException ex) {
+            System.out.println("Wrong password: " + password);
+        }
+    }
+}
+```
