@@ -1,0 +1,213 @@
+---
+title: "Merge PDF Files in Java"
+sidebar_label: "Merge PDF Files in Java"
+sidebar_key: "java-pdf-merge-pdf-documents"
+sidebar_position: 50
+description: "Learn how to merge multiple PDF files into a single document in Java."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/working-with-documents/merge-pdf/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "ac3d2c88b871ea3cca90917ebcdd65b123f12553e00b4b94437a91e9653a5b28"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/merge-pdf-documents/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/working-with-documents/merge-pdf/_index.md"
+source_snapshot_sha256: "ddad77ec4ade10e89f432bce89fb6d808b4e46a9b2a03f94c4c9bcecc39de6c6"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Aspose.PDF for Java supports several merge strategies depending on how the output should be assembled.
+
+## Merge two PDF documents
+
+Use this approach when you need the simplest merge flow and want to append one complete document to another.
+
+1. Open both source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> objects.
+2. Add the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> collection from the second document to the first document.
+3. Save the updated PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+
+```java
+public static void mergeTwoDocuments(Path inputFile1, Path inputFile2, Path outputFile) {
+    try (Document document1 = new Document(inputFile1.toString());
+         Document document2 = new Document(inputFile2.toString())) {
+        document1.getPages().add(document2.getPages());
+        document1.save(outputFile.toString());
+    }
+}
+```
+
+## Copy a selected page range between documents
+
+This helper method keeps page-range merge logic in one place so other examples can reuse the same validated copy routine.
+
+1. Open or receive the source and destination PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> objects.
+2. Normalize the requested page range so it stays within the available <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> collection.
+3. Add each page from the validated range to the destination document.
+
+```java
+private static void appendPageRange(Document sourceDocument, Document destinationDocument, int startPage, int endPage) {
+    int totalPages = sourceDocument.getPages().size();
+    if (totalPages == 0) {
+        return;
+    }
+
+    int start = Math.max(1, startPage);
+    int end = Math.min(endPage, totalPages);
+    if (start > end) {
+        return;
+    }
+
+    for (int pageNumber = start; pageNumber <= end; pageNumber++) {
+        destinationDocument.getPages().add(sourceDocument.getPages().get_Item(pageNumber));
+    }
+}
+```
+
+## Merge multiple PDF documents into one file
+
+Use this pattern when you need to combine a list of input files into a single output document in sequence.
+
+1. Create an empty output PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Open each input file one at a time and copy its full <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> range into the output document.
+3. Save the merged result after all source files have been processed.
+
+```java
+public static void mergeMultipleDocuments(List<Path> inputFiles, Path outputFile) {
+    try (Document outputDocument = new Document()) {
+        for (Path inputFile : inputFiles) {
+            try (Document sourceDocument = new Document(inputFile.toString())) {
+                appendPageRange(sourceDocument, outputDocument, 1, sourceDocument.getPages().size());
+            }
+        }
+        outputDocument.save(outputFile.toString());
+    }
+}
+```
+
+## Merge selected page ranges from two documents
+
+This example creates a custom output file by taking only specific page ranges from each source document.
+
+1. Open both source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> objects and create a new output document.
+2. Add only the required <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> ranges from each source document.
+3. Save the assembled output document.
+
+```java
+public static void mergeSelectedPageRanges(Path inputFile1, Path inputFile2, Path outputFile) {
+    try (Document document1 = new Document(inputFile1.toString());
+         Document document2 = new Document(inputFile2.toString());
+         Document outputDocument = new Document()) {
+        appendPageRange(document1, outputDocument, 1, 2);
+        appendPageRange(document2, outputDocument, 2, 3);
+        outputDocument.save(outputFile.toString());
+    }
+}
+```
+
+## Insert one PDF document into another at a specific position
+
+Use this approach when one document should appear inside another instead of only before or after it.
+
+1. Open the base and inserted PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> objects and create a new output document.
+2. Copy the first part of the base document, then append the full inserted document, and finally append the remaining base <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> range.
+3. Save the reordered result to a new file.
+
+```java
+public static void mergeInsertDocumentAtPosition(Path inputFile1, Path inputFile2, int insertAfterPage, Path outputFile) {
+    try (Document baseDocument = new Document(inputFile1.toString());
+         Document insertDocument = new Document(inputFile2.toString());
+         Document outputDocument = new Document()) {
+        int baseTotalPages = baseDocument.getPages().size();
+        int insertIndex = Math.max(0, Math.min(insertAfterPage, baseTotalPages));
+
+        appendPageRange(baseDocument, outputDocument, 1, insertIndex);
+        appendPageRange(insertDocument, outputDocument, 1, insertDocument.getPages().size());
+        appendPageRange(baseDocument, outputDocument, insertIndex + 1, baseTotalPages);
+
+        outputDocument.save(outputFile.toString());
+    }
+}
+```
+
+## Merge two PDF documents by alternating pages
+
+This example interleaves pages from two documents, which is useful when both inputs should contribute page-by-page to the final output.
+
+1. Open both source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> objects and create a new output document.
+2. Loop through the maximum available page count and add each available <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> from the first and second documents in turn.
+3. Save the interleaved output document.
+
+```java
+public static void mergeAlternatingPages(Path inputFile1, Path inputFile2, Path outputFile) {
+    try (Document document1 = new Document(inputFile1.toString());
+         Document document2 = new Document(inputFile2.toString());
+         Document outputDocument = new Document()) {
+        int document1Pages = document1.getPages().size();
+        int document2Pages = document2.getPages().size();
+        int maxPages = Math.max(document1Pages, document2Pages);
+
+        for (int pageNumber = 1; pageNumber <= maxPages; pageNumber++) {
+            if (pageNumber <= document1Pages) {
+                outputDocument.getPages().add(document1.getPages().get_Item(pageNumber));
+            }
+            if (pageNumber <= document2Pages) {
+                outputDocument.getPages().add(document2.getPages().get_Item(pageNumber));
+            }
+        }
+
+        outputDocument.save(outputFile.toString());
+    }
+}
+```
+
+## Merge documents with separator pages and bookmarks
+
+Use this pattern when the merged file should remain easy to navigate and clearly show where each source document starts.
+
+1. Create an empty output PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and open each source file in turn.
+2. Add a separator <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> with a heading, then create an <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/outlineitemcollection/" target="_blank" rel="nofollow noopener noreferrer">OutlineItemCollection</a> bookmark for that section.
+3. Append the source pages, optionally add a bookmark that points to the first content page, and save the final merged document.
+
+```java
+public static void mergeWithSectionSeparatorsAndBookmarks(List<Path> inputFiles, Path outputFile) {
+    try (Document outputDocument = new Document()) {
+        int sectionIndex = 1;
+        for (Path inputFile : inputFiles) {
+            try (Document sourceDocument = new Document(inputFile.toString())) {
+                int sourcePageCount = sourceDocument.getPages().size();
+
+                Page separatorPage = outputDocument.getPages().add();
+                separatorPage.getParagraphs().add(new TextFragment(
+                        "Section " + sectionIndex + ": " + inputFile.getFileName()));
+
+                OutlineItemCollection sectionBookmark = new OutlineItemCollection(outputDocument.getOutlines());
+                sectionBookmark.setTitle("Section " + sectionIndex);
+                sectionBookmark.setAction(new GoToAction(separatorPage));
+                outputDocument.getOutlines().add(sectionBookmark);
+
+                int firstContentPageNumber = outputDocument.getPages().size() + 1;
+                appendPageRange(sourceDocument, outputDocument, 1, sourcePageCount);
+
+                if (sourcePageCount > 0 && firstContentPageNumber <= outputDocument.getPages().size()) {
+                    OutlineItemCollection contentBookmark = new OutlineItemCollection(outputDocument.getOutlines());
+                    contentBookmark.setTitle("Section " + sectionIndex + " Content");
+                    contentBookmark.setAction(new GoToAction(outputDocument.getPages().get_Item(firstContentPageNumber)));
+                    sectionBookmark.add(contentBookmark);
+                }
+            }
+            sectionIndex++;
+        }
+
+        outputDocument.save(outputFile.toString());
+    }
+}
+```

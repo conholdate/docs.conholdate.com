@@ -1,0 +1,127 @@
+---
+title: "Add Tooltips to PDF Text in Java"
+sidebar_label: "Add Tooltips to PDF Text in Java"
+sidebar_key: "java-pdf-pdf-tooltip"
+sidebar_position: 20
+description: "Learn how to add tooltips to text fragments in PDF documents in Java."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/working-with-text/add-tooltip-to-text/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "92c7a37504e3126d5b0362f3801b16def43610ab6e000fa100cfb5db6ab2e21e"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/pdf-tooltip/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/working-with-text/add-tooltip-to-text/_index.md"
+source_snapshot_sha256: "f02596fa6afd3e9c8d4c24f60598d4bb304d72fbb0044b363516a061a92cb90f"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Aspose.PDF for Java lets you add interactive help by placing form fields over text fragments.
+
+## Add tooltips to matched text
+
+Use this example when existing text in the PDF should show a tooltip on hover.
+
+1. Create the sample PDF and reopen it for editing.
+2. Search the target text fragments with `TextFragmentAbsorber`.
+3. Place `ButtonField` overlays on the matched text and assign tooltip text.
+4. Save the updated document.
+
+```java
+public static void addToolTipToSearchedText(Path outputFile) {
+        Document document = new Document();
+        document.getPages().add().getParagraphs()
+                .add(new TextFragment("Move the mouse cursor here to display a tooltip"));
+        document.getPages().get_Item(1).getParagraphs()
+                .add(new TextFragment("Move the mouse cursor here to display a very long tooltip"));
+        document.save(outputFile.toString());
+        document.close();
+
+        document = new Document(outputFile.toString());
+        TextFragmentAbsorber absorber = new TextFragmentAbsorber(
+                "Move the mouse cursor here to display a tooltip");
+        document.getPages().accept(absorber);
+
+        for (TextFragment fragment : absorber.getTextFragments()) {
+            ButtonField field = new ButtonField(fragment.getPage(), fragment.getRectangle());
+            field.setAlternateName("Tooltip for text.");
+            document.getForm().add(field);
+        }
+
+        absorber = new TextFragmentAbsorber("Move the mouse cursor here to display a very long tooltip");
+        document.getPages().accept(absorber);
+
+        for (TextFragment fragment : absorber.getTextFragments()) {
+            ButtonField field = new ButtonField(fragment.getPage(), fragment.getRectangle());
+            field.setAlternateName("Lorem ipsum dolor sit amet, consectetur adipiscing elit,"
+                    + " sed do eiusmod tempor incididunt ut labore et dolore magna"
+                    + " aliqua. Ut enim ad minim veniam, quis nostrud exercitation"
+                    + " ullamco laboris nisi ut aliquip ex ea commodo consequat."
+                    + " Duis aute irure dolor in reprehenderit in voluptate velit"
+                    + " esse cillum dolore eu fugiat nulla pariatur. Excepteur sint"
+                    + " occaecat cupidatat non proident, sunt in culpa qui officia"
+                    + " deserunt mollit anim id est laborum.");
+            document.getForm().add(field);
+        }
+
+        document.save(outputFile.toString());
+        document.close();
+    }
+```
+
+## Show a floating text block on hover
+
+Use this example when hovering over a text area should reveal a hidden text field.
+
+1. Create the sample PDF and reopen it for editing.
+2. Find the trigger text fragment with `TextFragmentAbsorber`.
+3. Create a hidden `TextBoxField` and a `ButtonField` with enter and exit actions.
+4. Save the final PDF.
+
+```java
+public static void createHiddenTextBlock(Path outputFile) {
+    Document document = new Document();
+    document.getPages().add().getParagraphs()
+            .add(new TextFragment("Move the mouse cursor here to display floating text"));
+    document.save(outputFile.toString());
+    document.close();
+
+    document = new Document(outputFile.toString());
+    TextFragmentAbsorber absorber = new TextFragmentAbsorber(
+            "Move the mouse cursor here to display floating text");
+    document.getPages().accept(absorber);
+    TextFragment fragment = absorber.getTextFragments().get_Item(1);
+
+    TextBoxField floatingField = new TextBoxField(
+            fragment.getPage(), new Rectangle(100.0, 700.0, 220.0, 740.0, false));
+    floatingField.setValue("This is the \"floating text field\".");
+    floatingField.setReadOnly(true);
+    floatingField.setFlags(floatingField.getFlags() | AnnotationFlags.Hidden);
+    floatingField.setPartialName("FloatingField_1");
+    floatingField.setDefaultAppearance(new DefaultAppearance("Helv", 10, java.awt.Color.BLUE));
+    floatingField.getCharacteristics().setBackground(java.awt.Color.CYAN);
+    floatingField.getCharacteristics().setBorder(java.awt.Color.BLUE);
+    floatingField.setBorder(new Border(floatingField));
+    floatingField.getBorder().setWidth(1);
+    floatingField.setMultiline(true);
+
+    document.getForm().add(floatingField);
+
+    ButtonField buttonField = new ButtonField(fragment.getPage(), fragment.getRectangle());
+    buttonField.getAnnotationActions().setOnEnter(new HideAction(floatingField, false));
+    buttonField.getAnnotationActions().setOnExit(new HideAction(floatingField));
+
+    document.getForm().add(buttonField);
+    document.save(outputFile.toString());
+    document.close();
+}
+```
