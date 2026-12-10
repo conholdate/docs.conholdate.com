@@ -1,0 +1,83 @@
+---
+title: "Improving Text Extraction from Multi-Column PDFs"
+sidebar_label: "Improving Text Extraction from Multi-Column PDFs"
+sidebar_key: "java-pdf-text-extraction-from-multi-column-pdf"
+sidebar_position: 30
+description: "Learn techniques for improving text extraction from multi-column PDF layouts with Aspose.PDF for Java."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/parsing/extract-text-from-pdf/text-extraction-from-multi-column-pdf/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "8761804284aff457c6aa3b4bea3dfa764be93c3acc0528cb66c85ad8cb474565"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/text-extraction-from-multi-column-pdf/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/parsing/extract-text-from-pdf/text-extraction-from-multi-column-pdf/_index.md"
+source_snapshot_sha256: "3558d344bbb45557277fb2414c28d2f0f9631753c727ce033be2b453b721a37e"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Multi-column layouts often require extra processing to improve reading order and extraction quality.
+
+## Extract text after reducing font size
+
+This technique updates the text fragment font sizes, saves the adjusted document to memory, and then extracts text from the transformed result.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textfragmentabsorber/" target="_blank" rel="nofollow noopener noreferrer">TextFragmentAbsorber</a> and visit all document pages to collect <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textfragment/" target="_blank" rel="nofollow noopener noreferrer">TextFragment</a> objects.
+3. Iterate through the fragments and reduce each font size by the requested ratio so dense column layout can be normalized before extraction.
+4. Save the adjusted <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> to an in-memory byte stream.
+5. Reopen a second <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> from that memory buffer.
+6. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textabsorber/" target="_blank" rel="nofollow noopener noreferrer">TextAbsorber</a>, visit all pages of the transformed document, and write the extracted text to the output file.
+
+```java
+public static void extractTextReduceFont(Path inputFile, Path outputFile, double reduceRatio) throws Exception {
+    try (Document document = new Document(inputFile.toString())) {
+        TextFragmentAbsorber fragmentAbsorber = new TextFragmentAbsorber();
+        document.getPages().accept(fragmentAbsorber);
+        for (TextFragment fragment : fragmentAbsorber.getTextFragments()) {
+            fragment.getTextState().setFontSize((float) (fragment.getTextState().getFontSize() * reduceRatio));
+        }
+
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        document.save(stream);
+        try (Document document2 = new Document(new ByteArrayInputStream(stream.toByteArray()))) {
+            TextAbsorber textAbsorber = new TextAbsorber();
+            document2.getPages().accept(textAbsorber);
+            Files.writeString(outputFile, textAbsorber.getText());
+        }
+    }
+}
+```
+
+## Extract text with a scale factor
+
+Use `TextExtractionOptions` in pure formatting mode and tune the scale factor for column-heavy layouts.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textabsorber/" target="_blank" rel="nofollow noopener noreferrer">TextAbsorber</a> for full-document extraction.
+3. Create <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textextractionoptions/" target="_blank" rel="nofollow noopener noreferrer">TextExtractionOptions</a> in pure formatting mode so layout-sensitive extraction behavior is used.
+4. Set the scale factor and apply the extraction options to the absorber before visiting the pages.
+5. Visit all document pages and write the extracted text to the output file.
+
+```java
+public static void extractTextScaleFactor(Path inputFile, Path outputFile, double scaleFactor) throws Exception {
+    try (Document document = new Document(inputFile.toString())) {
+        TextAbsorber textAbsorber = new TextAbsorber();
+        TextExtractionOptions extractionOptions =
+                new TextExtractionOptions(TextExtractionOptions.TextFormattingMode.Pure);
+        extractionOptions.setScaleFactor(scaleFactor);
+        textAbsorber.setExtractionOptions(extractionOptions);
+        document.getPages().accept(textAbsorber);
+        Files.writeString(outputFile, textAbsorber.getText());
+    }
+}
+```

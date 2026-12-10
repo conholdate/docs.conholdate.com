@@ -1,0 +1,116 @@
+---
+title: "Basic Text Extraction using Java"
+sidebar_label: "Basic Text Extraction using Java"
+sidebar_key: "java-pdf-basic-text-extraction"
+sidebar_position: 10
+description: "Learn how to extract text from PDF documents in Java with Aspose.PDF from all pages, from a specific page, or by paragraph structure."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/parsing/extract-text-from-pdf/basic-text-extraction/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "812fb27a5a9ca243c17bf621e76b134f8e3301b69ad7a42020c0bb748364b6e4"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/basic-text-extraction/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/parsing/extract-text-from-pdf/basic-text-extraction/_index.md"
+source_snapshot_sha256: "7dc54e1c75631e767a09fa55595243a06ad6f9562e00bce9e756048e64ff1cdc"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Basic text extraction is the starting point for reading PDF content in Java. Aspose.PDF provides two common approaches:
+
+- Use `TextAbsorber` when you need a plain text result from a document or page.
+- Use `ParagraphAbsorber` when you need to preserve page, section, paragraph, line, and fragment grouping.
+
+PDF pages do not store text like a word-processing document, so the extracted order depends on the page content stream and layout. For region-specific extraction, geometry details, multi-column layouts, annotations, highlighted text, or superscript and subscript detection, use the related extraction articles in this section.
+
+## Extract text from all pages
+
+Use `TextAbsorber` to collect a flat text stream from the whole document and write it to a file. This is the simplest option when you only need the readable text content and do not need paragraph boundaries or coordinates.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textabsorber/" target="_blank" rel="nofollow noopener noreferrer">TextAbsorber</a> to accumulate text across the whole document.
+3. Call `document.getPages().accept(textAbsorber)` so every <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> is visited by the absorber.
+4. Write the extracted text buffer to the output file.
+
+```java
+public static void extractTextFromAllPages(Path inputFile, Path outputFile) throws Exception {
+    try (Document document = new Document(inputFile.toString())) {
+        TextAbsorber textAbsorber = new TextAbsorber();
+        document.getPages().accept(textAbsorber);
+        Files.writeString(outputFile, textAbsorber.getText());
+    }
+}
+```
+
+## Extract text from a specific page
+
+Apply the absorber only to the page you need. Page numbers in the `Document` pages collection are 1-based, so `get_Item(1)` reads the first page.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textabsorber/" target="_blank" rel="nofollow noopener noreferrer">TextAbsorber</a> for single-page extraction.
+3. Call `accept(textAbsorber)` on the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> selected by page number.
+4. Write the extracted text buffer to the output file.
+
+```java
+public static void extractTextFromPage(Path inputFile, Path outputFile, int pageNumber) throws Exception {
+    try (Document document = new Document(inputFile.toString())) {
+        TextAbsorber textAbsorber = new TextAbsorber();
+        document.getPages().get_Item(pageNumber).accept(textAbsorber);
+        Files.writeString(outputFile, textAbsorber.getText());
+    }
+}
+```
+
+## Extract text by paragraph structure
+
+Use `ParagraphAbsorber` when you need structural grouping instead of a single plain text stream. It returns page markups with sections, paragraphs, lines, and `TextFragment` objects, which is useful when the output must preserve logical blocks of text.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/paragraphabsorber/" target="_blank" rel="nofollow noopener noreferrer">ParagraphAbsorber</a> and visit the whole document to build page markup results.
+3. Iterate through the page markups, sections, paragraphs, lines, and <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textfragment/" target="_blank" rel="nofollow noopener noreferrer">TextFragment</a> objects exposed by the absorber.
+4. Build the output text with explicit page, section, and paragraph numbering so structural grouping is preserved.
+5. Write the extracted paragraph text to the output file.
+
+```java
+public static void extractParagraphsFromPdf(Path inputFile, Path outputFile) throws Exception {
+    try (Document document = new Document(inputFile.toString())) {
+        ParagraphAbsorber absorber = new ParagraphAbsorber();
+        absorber.visit(document);
+
+        StringBuilder text = new StringBuilder();
+        for (PageMarkup pageMarkup : absorber.getPageMarkups()) {
+            int sectionIndex = 1;
+            for (MarkupSection section : pageMarkup.getSections()) {
+                int paragraphIndex = 1;
+                for (MarkupParagraph paragraph : section.getParagraphs()) {
+                    StringBuilder paragraphText = new StringBuilder();
+                    for (List<TextFragment> line : paragraph.getLines()) {
+                        for (TextFragment fragment : line) {
+                            paragraphText.append(fragment.getText());
+                        }
+                        paragraphText.append("\r\n");
+                    }
+                    text.append("Page ").append(pageMarkup.getNumber())
+                            .append(", Section ").append(sectionIndex)
+                            .append(", Paragraph ").append(paragraphIndex)
+                            .append(":\n");
+                    text.append(paragraphText).append("\n");
+                    paragraphIndex++;
+                }
+                sectionIndex++;
+            }
+        }
+
+        Files.writeString(outputFile, text.toString());
+    }
+}
+```

@@ -1,0 +1,151 @@
+---
+title: "Extract Vector Data from a PDF file using Java"
+sidebar_label: "Extract Vector Data from a PDF file using Java"
+sidebar_key: "java-pdf-extract-vector-data-from-pdf"
+sidebar_position: 80
+description: "Aspose.PDF makes it easy to extract vector data from a PDF file. You can get the vector data, such as position, rectangle bounds, and SVG output."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/parsing/extract-vector-data-from-pdf/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "ccdf762d1432dd90507d4df6d16b873eef8d35d31ee5282aa39e4c00191c9a7e"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/extract-vector-data-from-pdf/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/parsing/extract-vector-data-from-pdf/_index.md"
+source_snapshot_sha256: "d238fb832bc11a4db6e13358b329e98f6944f28deaae289f0f20cbf68bfaf257"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+## Access vector data from a PDF document
+
+Use `GraphicsAbsorber` to inspect vector graphic elements on a page and write their basic geometry to a text file.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a> and visit the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> to collect vector graphics operations.
+3. Iterate through the extracted <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.vector/graphicelement/" target="_blank" rel="nofollow noopener noreferrer">GraphicElement</a> objects and read their rectangle, position, and operator collections.
+4. Build the output text with geometry and operator-count details for each element.
+5. Write the extracted vector data to the output file.
+
+```java
+public static void extractGraphicsElements(Path inputFile, Path outputFile) throws Exception {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber absorber = new GraphicsAbsorber();
+        absorber.visit(document.getPages().get_Item(1));
+
+        StringBuilder text = new StringBuilder();
+        int index = 1;
+        for (GraphicElement element : absorber.getElements()) {
+            text.append("Element ").append(index)
+                    .append(": Rectangle = ").append(element.getRectangle())
+                    .append(", Position = ").append(element.getPosition())
+                    .append(", Operators = ").append(element.getOperators().size())
+                    .append("\n");
+            index++;
+        }
+        Files.writeString(outputFile, text.toString());
+    }
+}
+```
+
+## Save page vector graphics to SVG
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Get the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> from the document.
+3. Call `page.trySaveVectorGraphics(outputFile.toString())` to export the vector graphics content of that page directly to SVG.
+
+```java
+public static void saveVectorGraphicsToSvg(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        Page page = document.getPages().get_Item(1);
+        page.trySaveVectorGraphics(outputFile.toString());
+    }
+}
+```
+
+## Save each extracted element to a separate SVG
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a> and visit the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a>.
+3. Create the output directory for the extracted subpaths before writing any files.
+4. Iterate through the extracted <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.vector/graphicelement/" target="_blank" rel="nofollow noopener noreferrer">GraphicElement</a> objects and call `saveToSvg(...)` for each element.
+5. Save every extracted element to a separate SVG file.
+
+```java
+public static void extractSubpathsToSvgs(Path inputFile, Path outputDir) throws Exception {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber absorber = new GraphicsAbsorber();
+        absorber.visit(document.getPages().get_Item(1));
+        Path subpathsDir = outputDir.resolve("subpaths");
+        Files.createDirectories(subpathsDir);
+
+        int index = 1;
+        for (GraphicElement element : absorber.getElements()) {
+            element.saveToSvg(subpathsDir.resolve("subpath_" + index + ".svg").toString());
+            index++;
+        }
+    }
+}
+```
+
+## Combine extracted elements into a single SVG
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a> and visit the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a>.
+3. Create the SVG wrapper markup that will contain the combined vector fragments.
+4. Iterate through the extracted <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.vector/graphicelement/" target="_blank" rel="nofollow noopener noreferrer">GraphicElement</a> objects and append each generated SVG fragment.
+5. Write the combined SVG output to the target file.
+
+```java
+public static void extractListOfElementsToSingleImage(Path inputFile, Path outputFile) throws Exception {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber absorber = new GraphicsAbsorber();
+        absorber.visit(document.getPages().get_Item(1));
+
+        StringBuilder svg = new StringBuilder();
+        svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\">\n");
+        for (GraphicElement element : absorber.getElements()) {
+            svg.append(element.saveToSvg()).append("\n");
+        }
+        svg.append("</svg>\n");
+        Files.writeString(outputFile, svg.toString());
+    }
+}
+```
+
+## Extract a single vector element
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a> and visit the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a>.
+3. Get the required <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.vector/graphicelement/" target="_blank" rel="nofollow noopener noreferrer">GraphicElement</a> from the extracted elements collection.
+4. Check whether the selected element is an <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.vector/xformplacement/" target="_blank" rel="nofollow noopener noreferrer">XFormPlacement</a> and descend into its nested elements when needed.
+5. Save the selected vector element to the output SVG file.
+
+```java
+public static void extractSingleVectorElement(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber graphicsAbsorber = new GraphicsAbsorber();
+        Page page = document.getPages().get_Item(1);
+        graphicsAbsorber.visit(page);
+        if (graphicsAbsorber.getElements().size() > 1) {
+            GraphicElement xformPlacement = graphicsAbsorber.getElements().get_Item(1);
+            if (xformPlacement instanceof XFormPlacement) {
+                XFormPlacement placement = (XFormPlacement) xformPlacement;
+                if (placement.getElements().size() > 2) {
+                    placement.getElements().get_Item(2).saveToSvg(outputFile.toString());
+                }
+            } else {
+                xformPlacement.saveToSvg(outputFile.toString());
+            }
+        }
+    }
+}
+```

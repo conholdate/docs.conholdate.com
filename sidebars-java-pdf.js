@@ -1,62 +1,57 @@
-const chapters = [
+const createChapterSidebar = require("./sidebars-chapters");
+
+module.exports = createChapterSidebar({pdf: [
   {
     label: "Overview",
-    landing: "overview",
-    children: ["supported-file-formats", "key-features", "system-requirements", "installation", "licensing", "technical-support"]
+    doc: "pdf/overview",
+    items: ["pdf/supported-file-formats", "pdf/key-features", "pdf/system-requirements", "pdf/installation", "pdf/licensing", "pdf/technical-support"]
   },
   {
     label: "Get Started",
-    landing: "get-started",
-    children: ["hello-world-example", "complex-pdf-example"]
+    doc: "pdf/get-started",
+    items: ["pdf/hello-world-example", "pdf/complex-pdf-example"]
   },
   {
     label: "Basic Operations",
-    landing: "basic-operations",
-    children: ["create-document", "open-pdf-document", "save-pdf-document", "merge-pdf", "split-pdf", "protect-pdf-file"]
+    doc: "pdf/basic-operations",
+    items: ["pdf/create-document", "pdf/open-pdf-document", "pdf/save-pdf-document", "pdf/merge-pdf", "pdf/split-pdf", "pdf/protect-pdf-file"]
   },
   {
     label: "Converting Documents",
-    landing: "converting",
-    children: [
-      "convert-pdf-to-word",
-      "convert-pdf-to-excel",
-      "convert-pdf-to-powerpoint",
-      "convert-html-to-pdf",
-      "convert-pdf-to-html",
-      "convert-images-format-to-pdf",
-      "convert-pdf-to-images-format",
-      "convert-other-files-to-pdf",
-      "convert-pdf-to-other-files",
-      "convert-pdf-to-pdf_x",
-      "convert-pdf_x-to-pdf"
+    doc: "pdf/converting",
+    items: [
+      "pdf/convert-pdf-to-word",
+      "pdf/convert-pdf-to-excel",
+      "pdf/convert-pdf-to-powerpoint",
+      "pdf/convert-html-to-pdf",
+      "pdf/convert-pdf-to-html",
+      "pdf/convert-images-format-to-pdf",
+      "pdf/convert-pdf-to-images-format",
+      "pdf/convert-other-files-to-pdf",
+      "pdf/convert-pdf-to-other-files",
+      "pdf/convert-pdf-to-pdf_x",
+      "pdf/convert-pdf_x-to-pdf"
+    ]
+  },
+  {
+    label: "Parsing PDF Documents",
+    doc: "pdf/parsing",
+    items: [
+      {
+        label: "Extract Text from PDF",
+        doc: "pdf/extract-text-from-pdf",
+        items: [
+          "pdf/basic-text-extraction",
+          "pdf/region-based-extraction",
+          "pdf/annotation-and-special-text",
+          "pdf/text-extraction-from-multi-column-pdf"
+        ]
+      },
+      "pdf/extract-images-from-the-pdf-file",
+      "pdf/extract-fonts-from-pdf",
+      "pdf/extract-data-from-acroform",
+      "pdf/extract-data-from-table-in-pdf",
+      "pdf/extract-vector-data-from-pdf"
     ]
   }
-];
-
-module.exports = async function generateJavaSidebar(args) {
-  const generated = await args.defaultSidebarItemsGenerator(args);
-  if (args.item.dirName !== "pdf" || args.version.versionName !== "current") {
-    return generated;
-  }
-
-  const docs = new Map(generated.filter(item => item.type === "doc").map(item => [item.id, item]));
-  const grouped = new Set();
-  const categories = [];
-  for (const chapter of chapters) {
-    const landing = docs.get(`pdf/${chapter.landing}`);
-    const children = chapter.children.map(slug => docs.get(`pdf/${slug}`)).filter(Boolean);
-    if (!landing || children.length === 0) continue;
-
-    grouped.add(landing.id);
-    for (const child of children) grouped.add(child.id);
-    categories.push({
-      type: "category",
-      key: landing.key,
-      label: chapter.label,
-      link: {type: "doc", id: landing.id},
-      items: children
-    });
-  }
-
-  return [...categories, ...generated.filter(item => item.type !== "doc" || !grouped.has(item.id))];
-};
+]});

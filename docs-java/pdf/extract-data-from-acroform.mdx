@@ -1,0 +1,176 @@
+---
+title: "Extract Data from AcroForm using Java"
+sidebar_label: "Extract Data from AcroForm using Java"
+sidebar_key: "java-pdf-extract-data-from-acroform"
+sidebar_position: 50
+description: "Aspose.PDF makes it easy to extract form field data from PDF files. Learn how to extract data from AcroForms and save it into JSON, XML, or FDF format."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/parsing/extract-data-from-acroform/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "02786f6b52355235e76ee995540f973a7132f1baad814a573226277244fbd376"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/extract-data-from-acroform/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/parsing/extract-data-from-acroform/_index.md"
+source_snapshot_sha256: "1c27457aca3fad525d4476827c9930c4b1d3350d6cc3acc3c587d39f0b71837d"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+## Extract form fields from a PDF document
+
+Use `com.aspose.pdf.facades.Form` to read field names and values without working through the full document object model.
+
+1. Open the source PDF form with the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade so AcroForm fields can be read without traversing the full document object model.
+2. Call `getFieldNames()` to collect all field identifiers present in the form.
+3. Iterate through those field names and call `getField(fieldName)` to read each field value.
+4. Build the output string from the extracted key-value pairs and print the aggregated form data.
+5. Close the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade in the `finally` block.
+
+```java
+public static void extractFormFields(Path inputFile) {
+    Form form = new Form(inputFile.toString());
+    try {
+        StringBuilder formValues = new StringBuilder("{");
+        String[] fieldNames = form.getFieldNames();
+        for (int i = 0; i < fieldNames.length; i++) {
+            if (i > 0) {
+                formValues.append(", ");
+            }
+            formValues.append(fieldNames[i]).append("=").append(form.getField(fieldNames[i]));
+        }
+        formValues.append("}");
+        System.out.println(formValues);
+    } finally {
+        form.close();
+    }
+}
+```
+
+## Retrieve form field value by Name
+
+When you know the exact field name defined in the PDF form, you can retrieve its value directly with `getField(fieldName)`
+without iterating through the entire field collection.
+
+1. Open the source PDF form with the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade.
+2. Call `getField(fieldName)` with the requested field name to read its current value from the AcroForm data.
+3. Print the extracted field value.
+4. Close the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade in the `finally` block.
+
+```java
+public static void extractFormFieldByTitle(Path inputFile, String fieldName) {
+    Form form = new Form(inputFile.toString());
+    try {
+        String formValue = form.getField(fieldName);
+        System.out.println(formValue);
+    } finally {
+        form.close();
+    }
+}
+```
+
+## Extract form fields from PDF document to JSON
+
+Form field values can also be extracted and stored as JSON. This is useful when PDF form data needs to be consumed by
+web applications, APIs, or other systems that work with JSON.
+
+1. Open the source PDF form with the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade.
+2. Call `getFieldNames()` to collect all available field identifiers from the AcroForm.
+3. Iterate through those fields, escape the names and values, and build a JSON object string.
+4. Write the JSON result to the output file.
+5. Close the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade in the `finally` block.
+
+```java
+public static void extractFormFieldsJson(Path inputFile, Path outputFile) throws Exception {
+    Form form = new Form(inputFile.toString());
+    try {
+        StringBuilder json = new StringBuilder();
+        json.append("{\n");
+        String[] fieldNames = form.getFieldNames();
+        for (int i = 0; i < fieldNames.length; i++) {
+            String fieldName = fieldNames[i];
+            json.append("    \"").append(escapeJson(fieldName)).append("\": \"")
+                    .append(escapeJson(form.getField(fieldName))).append("\"");
+            if (i < fieldNames.length - 1) {
+                json.append(",");
+            }
+            json.append("\n");
+        }
+        json.append("}\n");
+        Files.writeString(outputFile, json.toString());
+    } finally {
+        form.close();
+    }
+}
+```
+
+## Export form data to XML from a PDF file
+
+XML export is useful when PDF form data needs to be consumed by systems that work with structured XML data.
+
+1. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade without binding a document yet.
+2. Open an output stream for the XML file and bind the source PDF to the facade with `bindPdf(...)`.
+3. Call `exportXml(stream)` so the current form field data is serialized as XML.
+4. Close the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade after the export completes.
+
+```java
+public static void extractDataToXml(Path inputFile, Path outputFile) throws Exception {
+    Form form = new Form();
+    try (OutputStream stream = Files.newOutputStream(outputFile)) {
+        form.bindPdf(inputFile.toString());
+        form.exportXml(stream);
+    } finally {
+        form.close();
+    }
+}
+```
+
+## Export Data to FDF from a PDF File
+
+FDF (Forms Data Format) is commonly used to exchange AcroForm field data independently of the PDF document.
+
+1. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade without binding a document yet.
+2. Open an output stream for the FDF file and bind the source PDF to the facade with `bindPdf(...)`.
+3. Call `exportFdf(stream)` so the form field data is serialized in FDF format.
+4. Close the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade after the export completes.
+
+```java
+public static void extractDataToFdf(Path inputFile, Path outputFile) throws Exception {
+    Form form = new Form();
+    try (OutputStream stream = Files.newOutputStream(outputFile)) {
+        form.bindPdf(inputFile.toString());
+        form.exportFdf(stream);
+    } finally {
+        form.close();
+    }
+}
+```
+
+## Export Data to XFDF from a PDF File
+
+XFDF is the XML-based representation of Forms Data Format and is convenient for exchanging form data with systems that work with XML.
+
+1. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade without binding a document yet.
+2. Open an output stream for the XFDF file and bind the source PDF to the facade with `bindPdf(...)`.
+3. Call `exportXfdf(stream)` so the form field data is serialized in XFDF format.
+4. Close the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/form/" target="_blank" rel="nofollow noopener noreferrer">Form</a> facade after the export completes.
+
+```java
+public static void extractDataToXfdf(Path inputFile, Path outputFile) throws Exception {
+    Form form = new Form();
+    try (OutputStream stream = Files.newOutputStream(outputFile)) {
+        form.bindPdf(inputFile.toString());
+        form.exportXfdf(stream);
+    } finally {
+        form.close();
+    }
+}
+```

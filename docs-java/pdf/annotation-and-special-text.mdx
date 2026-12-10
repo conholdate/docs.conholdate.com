@@ -1,0 +1,102 @@
+---
+title: "Annotations and Special Text using Java"
+sidebar_label: "Annotations and Special Text using Java"
+sidebar_key: "java-pdf-annotation-and-special-text"
+sidebar_position: 40
+description: "Learn how to extract text from stamp annotations, highlighted text, and superscript or subscript content in PDF documents using Aspose.PDF for Java."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/parsing/extract-text-from-pdf/annotations-and-special-text/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "bf55439d7431c691b19db9594361348b6ab9e559940a94596963ee0cf4843f66"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/annotation-and-special-text/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/parsing/extract-text-from-pdf/annotations-and-special-text/_index.md"
+source_snapshot_sha256: "fd83113a18a7b10d09babdc03a536c048eebd4590691c3af33d027bac9e005e6"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+## Extract highlighted text
+
+Iterate through page annotations and read marked text from `HighlightAnnotation`.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Iterate through the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/annotation/" target="_blank" rel="nofollow noopener noreferrer">Annotation</a> objects on the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a>.
+3. Check whether each annotation is a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/highlightannotation/" target="_blank" rel="nofollow noopener noreferrer">HighlightAnnotation</a> before casting it to the typed annotation class.
+4. Read the marked text from each highlight annotation and print it to the console.
+
+```java
+public static void extractHighlightedText(Path inputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        for (Annotation annotation : document.getPages().get_Item(1).getAnnotations()) {
+            if (annotation instanceof HighlightAnnotation) {
+                HighlightAnnotation highlightAnnotation = (HighlightAnnotation) annotation;
+                System.out.println(highlightAnnotation.getMarkedText());
+            }
+        }
+    }
+}
+```
+
+## Extract text from stamp annotations
+
+Read the normal appearance stream from a stamp annotation and pass it through `TextAbsorber`.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Iterate through the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/annotation/" target="_blank" rel="nofollow noopener noreferrer">Annotation</a> objects on the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a>.
+3. Filter the annotations to those whose type is `Stamp`.
+4. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textabsorber/" target="_blank" rel="nofollow noopener noreferrer">TextAbsorber</a> and request the normal appearance entry from the stamp annotation appearance dictionary.
+5. Visit the appearance <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/xform/" target="_blank" rel="nofollow noopener noreferrer">XForm</a> and print the extracted text.
+
+```java
+public static void extractStampText(Path inputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        for (Annotation annotation : document.getPages().get_Item(1).getAnnotations()) {
+            if (annotation.getAnnotationType() == AnnotationType.Stamp) {
+                TextAbsorber absorber = new TextAbsorber();
+                Object[] xforms = new Object[1];
+                if (annotation.getAppearance().tryGetValue("N", xforms) && xforms[0] instanceof XForm) {
+                    absorber.visit((XForm) xforms[0]);
+                    System.out.println(absorber.getText());
+                }
+            }
+        }
+    }
+}
+```
+
+## Extract superscript and subscript text details
+
+Use `TextFragmentAbsorber` when you need both the extracted text and the superscript or subscript flags on each fragment.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textfragmentabsorber/" target="_blank" rel="nofollow noopener noreferrer">TextFragmentAbsorber</a> for fragment-level text analysis.
+3. Visit the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> and collect its <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textfragment/" target="_blank" rel="nofollow noopener noreferrer">TextFragment</a> objects.
+4. Iterate through those fragments and read the text together with the superscript and subscript flags from `fragment.getTextState()`.
+5. Write the extracted details to the output file.
+
+```java
+public static void extractSuperSubDetails(Path inputFile, Path outputFile, int pageNumber) throws Exception {
+    try (Document document = new Document(inputFile.toString())) {
+        TextFragmentAbsorber absorber = new TextFragmentAbsorber();
+        document.getPages().get_Item(pageNumber).accept(absorber);
+        StringBuilder details = new StringBuilder();
+        for (TextFragment fragment : absorber.getTextFragments()) {
+            details.append("Text: '").append(fragment.getText())
+                    .append("' | Superscript: ").append(fragment.getTextState().isSuperscript())
+                    .append(" | Subscript: ").append(fragment.getTextState().isSubscript())
+                    .append(System.lineSeparator());
+        }
+        Files.writeString(outputFile, details.toString());
+    }
+}
+```

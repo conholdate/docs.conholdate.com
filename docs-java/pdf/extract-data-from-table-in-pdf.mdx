@@ -1,0 +1,158 @@
+---
+title: "Extract Data from Table in PDF with Java"
+sidebar_label: "Extract Data from Table in PDF with Java"
+sidebar_key: "java-pdf-extract-data-from-table-in-pdf"
+sidebar_position: 40
+description: "Learn how to extract table data from PDF files with Aspose.PDF for Java and export detected tables for further processing."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/parsing/extract-data-from-tables/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "1b2073cea8380bb84859395052464c86fce605196ad08548845e3aa6f60fecc9"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/extract-data-from-table-in-pdf/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/parsing/extract-data-from-tables/_index.md"
+source_snapshot_sha256: "e5c2d797dded18750b423668b59e442de16c17125f58720756c58946905f9a6c"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+## Extract tables from PDF
+
+Use `TableAbsorber` to find tables on each page and iterate through rows, cells, text fragments, and text segments.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Iterate through the document <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> objects because tables are detected page by page.
+3. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/tableabsorber/" target="_blank" rel="nofollow noopener noreferrer">TableAbsorber</a> for each page and call `visit(page)` to populate the detected table list.
+4. Iterate through the detected <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/absorbedtable/" target="_blank" rel="nofollow noopener noreferrer">AbsorbedTable</a>, <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/absorbedrow/" target="_blank" rel="nofollow noopener noreferrer">AbsorbedRow</a>, <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/absorbedcell/" target="_blank" rel="nofollow noopener noreferrer">AbsorbedCell</a>, <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/textfragment/" target="_blank" rel="nofollow noopener noreferrer">TextFragment</a>, and `TextSegment` objects.
+5. Build the extracted row text from the fragment content and print the table data.
+
+```java
+public static void extractTablesFromPdf(Path inputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        for (Page page : document.getPages()) {
+            TableAbsorber absorber = new TableAbsorber();
+            absorber.visit(page);
+
+            for (AbsorbedTable table : absorber.getTableList()) {
+                System.out.println("Table");
+                for (AbsorbedRow row : table.getRowList()) {
+                    StringBuilder rowText = new StringBuilder();
+                    for (AbsorbedCell cell : row.getCellList()) {
+                        if (rowText.length() > 0) {
+                            rowText.append("|");
+                        }
+                        StringBuilder cellText = new StringBuilder();
+                        for (TextFragment fragment : cell.getTextFragments()) {
+                            StringBuilder fragmentText = new StringBuilder();
+                            for (TextSegment segment : fragment.getSegments()) {
+                                fragmentText.append(segment.getText());
+                            }
+                            if (cellText.length() > 0) {
+                                cellText.append("|");
+                            }
+                            cellText.append(fragmentText);
+                        }
+                        rowText.append(cellText);
+                    }
+                    System.out.println(rowText);
+                }
+            }
+        }
+    }
+}
+```
+
+## Extract a table from a specific marked area
+
+This example finds a square annotation, compares its rectangle to each detected table, and outputs only tables inside the marked region.
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Get the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> and locate the square <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/annotation/" target="_blank" rel="nofollow noopener noreferrer">Annotation</a> that marks the extraction region.
+3. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/tableabsorber/" target="_blank" rel="nofollow noopener noreferrer">TableAbsorber</a> and call `visit(page)` to detect tables on that page.
+4. Compare each detected <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/absorbedtable/" target="_blank" rel="nofollow noopener noreferrer">AbsorbedTable</a> <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/rectangle/" target="_blank" rel="nofollow noopener noreferrer">Rectangle</a> with the annotation rectangle bounds.
+5. Iterate through the matching <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/absorbedrow/" target="_blank" rel="nofollow noopener noreferrer">AbsorbedRow</a> and <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/absorbedcell/" target="_blank" rel="nofollow noopener noreferrer">AbsorbedCell</a> objects and reconstruct the row text.
+6. Print the table data for the marked region only.
+
+```java
+public static void extractTableFromSpecificArea(Path inputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        Page page = document.getPages().get_Item(1);
+
+        Annotation squareAnnotation = null;
+        for (Annotation annotation : page.getAnnotations()) {
+            if (annotation.getAnnotationType() == AnnotationType.Square) {
+                squareAnnotation = annotation;
+                break;
+            }
+        }
+
+        if (squareAnnotation == null) {
+            System.out.println("No square annotation found.");
+            return;
+        }
+
+        TableAbsorber absorber = new TableAbsorber();
+        absorber.visit(page);
+
+        for (AbsorbedTable table : absorber.getTableList()) {
+            Rectangle tableRect = table.getRectangle();
+            Rectangle annotationRect = squareAnnotation.getRect();
+
+            boolean isInRegion = annotationRect.getLLX() < tableRect.getLLX()
+                    && annotationRect.getLLY() < tableRect.getLLY()
+                    && annotationRect.getURX() > tableRect.getURX()
+                    && annotationRect.getURY() > tableRect.getURY();
+
+            if (isInRegion) {
+                for (AbsorbedRow row : table.getRowList()) {
+                    StringBuilder rowText = new StringBuilder();
+                    for (AbsorbedCell cell : row.getCellList()) {
+                        if (rowText.length() > 0) {
+                            rowText.append("|");
+                        }
+                        StringBuilder cellText = new StringBuilder();
+                        for (TextFragment fragment : cell.getTextFragments()) {
+                            StringBuilder fragmentText = new StringBuilder();
+                            for (TextSegment segment : fragment.getSegments()) {
+                                fragmentText.append(segment.getText());
+                            }
+                            if (cellText.length() > 0) {
+                                cellText.append("|");
+                            }
+                            cellText.append(fragmentText);
+                        }
+                        rowText.append(cellText);
+                    }
+                    System.out.println(rowText);
+                }
+            }
+        }
+    }
+}
+```
+
+## Export tables to Excel
+
+1. Open the source PDF in a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> instance.
+2. Create <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/excelsaveoptions/" target="_blank" rel="nofollow noopener noreferrer">ExcelSaveOptions</a> for the export.
+3. Set the Excel output format to `XLSX` so detected table layout is written as an Excel workbook.
+4. Call `document.save(outputFile.toString(), excelSave)` to export the document in Excel format.
+
+```java
+public static void exportTablesToExcel(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        ExcelSaveOptions excelSave = new ExcelSaveOptions();
+        excelSave.setFormat(ExcelSaveOptions.ExcelFormat.XLSX);
+        document.save(outputFile.toString(), excelSave);
+    }
+}
+```
