@@ -1,0 +1,124 @@
+---
+title: "Security Annotations using Java"
+sidebar_label: "Security Annotations using Java"
+sidebar_key: "java-pdf-security-annotations"
+sidebar_position: 75
+description: "Learn how to mark text for redaction, apply redaction annotations, and redact selected page areas in PDF files using Aspose.PDF for Java."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/annotations/add-delete-and-get-annotation/security-annotations/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "b72118ad4eeb0021cd6dd352ac79019d694eedaf1a363c053a69321d1e5ee2e5"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/security-annotations/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/annotations/add-delete-and-get-annotation/security-annotations/_index.md"
+source_snapshot_sha256: "2f9842217e950dac5aa896eb093f6f29db5bc481a78e6cbac0d0bed718d62995"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Security annotation workflows in this section focus on preparing and applying redactions to sensitive PDF content.
+
+## Mark text with redaction annotations
+
+Use this example when matching text should be covered by redaction annotations before the redaction is permanently applied.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Search for the target text and create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/redactionannotation/" target="_blank" rel="nofollow noopener noreferrer">RedactionAnnotation</a> for each match.
+3. Configure the redaction appearance and save the document.
+
+```java
+public static void markTextRedaction(Path inputFile, Path outputFile, String searchTerm) {
+    try (Document document = new Document(inputFile.toString())) {
+        TextFragmentAbsorber textFragmentAbsorber = new TextFragmentAbsorber(searchTerm);
+        TextSearchOptions textSearchOptions = new TextSearchOptions(true);
+        textFragmentAbsorber.setTextSearchOptions(textSearchOptions);
+        document.getPages().accept(textFragmentAbsorber);
+
+        for (var textFragment : textFragmentAbsorber.getTextFragments()) {
+            Page page = textFragment.getPage();
+            RedactionAnnotation redactionAnnotation = new RedactionAnnotation(page, textFragment.getRectangle());
+            redactionAnnotation.setFillColor(Color.getGray());
+            redactionAnnotation.setBorderColor(Color.getRed());
+            redactionAnnotation.setColor(Color.getWhite());
+            redactionAnnotation.setOverlayText("REDACTED");
+            redactionAnnotation.setTextAlignment(HorizontalAlignment.Center);
+            redactionAnnotation.setRepeat(true);
+            page.getAnnotations().add(redactionAnnotation, true);
+        }
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Apply existing redactions
+
+This example permanently applies redaction annotations that already exist on the page.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Collect annotations of type <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/annotationtype/" target="_blank" rel="nofollow noopener noreferrer">AnnotationType</a>.`Redaction`.
+3. Call `redact()` on each collected annotation and save the updated file.
+
+```java
+public static void applyRedaction(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        List<RedactionAnnotation> redactionAnnotations = new ArrayList<>();
+        for (Annotation annotation : document.getPages().get_Item(1).getAnnotations()) {
+            if (annotation.getAnnotationType() == AnnotationType.Redaction) {
+                redactionAnnotations.add((RedactionAnnotation) annotation);
+            }
+        }
+        for (RedactionAnnotation redactionAnnotation : redactionAnnotations) {
+            redactionAnnotation.redact();
+        }
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Redact a selected page area
+
+Use this approach when the target content is identified by position rather than by matching text.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Detect the target rectangle on the page, for example from an image placement.
+3. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/redactionannotation/" target="_blank" rel="nofollow noopener noreferrer">RedactionAnnotation</a> for that area and save the document.
+
+```java
+public static void redactArea(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        ImagePlacementAbsorber imagePlacementAbsorber = new ImagePlacementAbsorber();
+        Page page = document.getPages().get_Item(1);
+        page.accept(imagePlacementAbsorber);
+
+        com.aspose.pdf.Rectangle targetRect = imagePlacementAbsorber.getImagePlacements().get_Item(2).getRectangle();
+        RedactionAnnotation redactionAnnotation = new RedactionAnnotation(page, targetRect);
+        redactionAnnotation.setFillColor(Color.getGray());
+        redactionAnnotation.setBorderColor(Color.getRed());
+        redactionAnnotation.setColor(Color.getWhite());
+        redactionAnnotation.setOverlayText("REDACTED");
+        redactionAnnotation.setTextAlignment(HorizontalAlignment.Center);
+        redactionAnnotation.setRepeat(true);
+
+        page.getAnnotations().add(redactionAnnotation, true);
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Related annotation topics
+
+- [Interactive Annotations](/java/pdf/interactive-annotations/)
+- [Markup Annotations](/java/pdf/markup-annotations/)
+- [Shape Annotations](/java/pdf/shape-annotations/)
+- [Text Annotations](/java/pdf/text-based-annotations/)
+- [Watermark Annotations](/java/pdf/watermark-annotations/)
+- [Import and Export Annotations](/java/pdf/import-export-annotations/)

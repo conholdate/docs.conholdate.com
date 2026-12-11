@@ -1,0 +1,253 @@
+---
+title: "Work with PDF Actions in Java"
+sidebar_label: "Work with PDF Actions in Java"
+sidebar_key: "java-pdf-actions"
+sidebar_position: 20
+description: "Learn how to add, update, and remove document, page, and form actions in PDF files using Java."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/navigation-and-interaction/actions/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "452df9b0a70aa28608ff3ca1b30f19978ea810d9d56c6241d4b9dddb6c4dc074"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/actions/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/navigation-and-interaction/actions/_index.md"
+source_snapshot_sha256: "c3f4fb107d7cf19f5a50c15db7d66cb3254d606158f3575ba80825f3dc50be18"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Aspose.PDF for Java lets you assign actions to buttons, documents, and pages to make PDF files interactive.
+
+## Add a named print action
+
+Use this example when a button on the page should trigger the print command.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and select the target page.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/buttonfield/" target="_blank" rel="nofollow noopener noreferrer">ButtonField</a> and assign a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/namedaction/" target="_blank" rel="nofollow noopener noreferrer">NamedAction</a> for printing.
+3. Add the button to the form and save the document.
+
+```java
+public static void addNamedActionPrint(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        Page page = document.getPages().get_Item(1);
+
+        Rectangle rect = new Rectangle(10, 10, 100, 40, true);
+        ButtonField printButton = new ButtonField(page, rect);
+        printButton.setPartialName("printButton");
+        printButton.setValue("Print");
+        printButton.getAnnotationActions().setOnReleaseMouseBtn(
+                new NamedAction(PredefinedAction.File_Print));
+
+        Border border = new Border(printButton);
+        border.setWidth(1);
+        printButton.setBorder(border);
+
+        document.getForm().add(printButton, 1);
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Add a hide action
+
+Use this example when a button should show or hide a set of form fields, such as checkboxes.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and collect the target form widgets.
+2. Create a button and assign a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/hideaction/" target="_blank" rel="nofollow noopener noreferrer">HideAction</a> to it.
+3. Add the button to the form and save the updated document.
+
+```java
+public static void addNamedActionHide(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        List<WidgetAnnotation> checkboxes = new ArrayList<>();
+        for (WidgetAnnotation field : document.getForm()) {
+            if (field instanceof CheckboxField) {
+                checkboxes.add(field);
+            }
+        }
+
+        Rectangle rect = new Rectangle(10, 410, 140, 440, true);
+        ButtonField hideButton = new ButtonField(document.getPages().get_Item(1), rect);
+        hideButton.setPartialName("HideButton");
+        hideButton.setValue("Hide Checkboxes");
+        hideButton.getAnnotationActions().setOnReleaseMouseBtn(
+                new HideAction(checkboxes.toArray(new WidgetAnnotation[0]), true));
+
+        document.getForm().add(hideButton, 1);
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Add page navigation buttons
+
+This example creates first, previous, next, and last page buttons across the document.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Create navigation buttons for each page and assign the matching predefined action.
+3. Add the buttons to the form and save the document.
+
+```java
+public static void addNavigationButtons(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        int totalPages = document.getPages().size();
+
+        for (Page page : document.getPages()) {
+            ButtonField firstPageButton = new ButtonField(page, new Rectangle(10, 10, 110, 40, true));
+            firstPageButton.setPartialName("First Page");
+            firstPageButton.setValue("First Page");
+            firstPageButton.getCharacteristics().setBorder(com.aspose.pdf.Color.getRed());
+            firstPageButton.getCharacteristics().setBackground(com.aspose.pdf.Color.getOrange().toRgb());
+            firstPageButton.setReadOnly(document.getPages().indexOf(page) == 1);
+            firstPageButton.getAnnotationActions().setOnReleaseMouseBtn(
+                    new NamedAction(PredefinedAction.FirstPage));
+            document.getForm().add(firstPageButton);
+
+            ButtonField previousPageButton = new ButtonField(page, new Rectangle(120, 10, 220, 40, true));
+            previousPageButton.setPartialName("Previous Page");
+            previousPageButton.setValue("Previous Page");
+            previousPageButton.getCharacteristics().setBorder(com.aspose.pdf.Color.getRed());
+            previousPageButton.getCharacteristics().setBackground(com.aspose.pdf.Color.getOrange().toRgb());
+            previousPageButton.setReadOnly(document.getPages().indexOf(page) == 1);
+            previousPageButton.getAnnotationActions().setOnReleaseMouseBtn(
+                    new NamedAction(PredefinedAction.PrevPage));
+            document.getForm().add(previousPageButton);
+
+            ButtonField nextPageButton = new ButtonField(page, new Rectangle(230, 10, 330, 40, true));
+            nextPageButton.setPartialName("Next Page");
+            nextPageButton.setValue("Next Page");
+            nextPageButton.getCharacteristics().setBorder(com.aspose.pdf.Color.getRed());
+            nextPageButton.getCharacteristics().setBackground(com.aspose.pdf.Color.getOrange().toRgb());
+            nextPageButton.setReadOnly(document.getPages().indexOf(page) == totalPages);
+            nextPageButton.getAnnotationActions().setOnReleaseMouseBtn(
+                    new NamedAction(PredefinedAction.NextPage));
+            document.getForm().add(nextPageButton);
+
+            ButtonField lastPageButton = new ButtonField(page, new Rectangle(340, 10, 440, 40, true));
+            lastPageButton.setPartialName("Last Page");
+            lastPageButton.setValue("Last Page");
+            lastPageButton.getCharacteristics().setBorder(com.aspose.pdf.Color.getRed());
+            lastPageButton.getCharacteristics().setBackground(com.aspose.pdf.Color.getOrange().toRgb());
+            lastPageButton.setReadOnly(document.getPages().indexOf(page) == totalPages);
+            lastPageButton.getAnnotationActions().setOnReleaseMouseBtn(
+                    new NamedAction(PredefinedAction.LastPage));
+            document.getForm().add(lastPageButton);
+        }
+
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Add a submit action
+
+Use this example when a button should submit form data to a URL.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/submitformaction/" target="_blank" rel="nofollow noopener noreferrer">SubmitFormAction</a> with the target URL and flags.
+3. Assign the action to a button field and save the document.
+
+```java
+public static void addSubmitAction(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        SubmitFormAction submitAction = new SubmitFormAction();
+        FileSpecification submitUrl = new FileSpecification();
+        submitUrl.setFileSystem("URL");
+        submitUrl.setName("http://localhost:3000/submit");
+        submitAction.setUrl(submitUrl);
+        submitAction.setFlags(SubmitFormAction.EXPORT_FORMAT | SubmitFormAction.SUBMIT_COORDINATES);
+
+        Rectangle rect = new Rectangle(10, 10, 100, 40, true);
+        ButtonField submitButton = new ButtonField(document.getPages().get_Item(1), rect);
+        submitButton.setPartialName("SubmitButton");
+        submitButton.setValue("Submit");
+        submitButton.getAnnotationActions().setOnReleaseMouseBtn(submitAction);
+
+        document.getForm().add(submitButton, 1);
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Add document-level launch actions
+
+This example assigns JavaScript actions that run when the document is opened, saved, or printed.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Create the required <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/javascriptaction/" target="_blank" rel="nofollow noopener noreferrer">JavascriptAction</a> objects for the document events.
+3. Assign the actions and save the document.
+
+```java
+public static void addLaunchActions(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        document.setOpenAction(new JavascriptAction("app.launchURL('http://localhost:3000/open');"));
+        document.getActions().setBeforeSaving(
+                new JavascriptAction("app.launchURL('http://localhost:3000/save');"));
+        document.getActions().setBeforePrinting(
+                new JavascriptAction("app.launchURL('http://localhost:3000/print');"));
+
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Add page open and close actions
+
+Use this example when a specific page should trigger actions on open and close.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and ensure the target page exists.
+2. Create the page navigation and JavaScript actions.
+3. Assign the page actions and save the document.
+
+```java
+public static void addPageActions(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        if (document.getPages().size() < 3) {
+            System.out.println("Error: The document does not have at least 3 pages.");
+            return;
+        }
+
+        Page page = document.getPages().get_Item(3);
+        GoToAction action = new GoToAction(page);
+        action.setDestination(new XYZExplicitDestination(page, 0, page.getPageInfo().getHeight(), 1));
+        page.getActions().setOnOpen(action);
+        page.getActions().setOnClose(
+                new JavascriptAction("app.launchURL('http://localhost:3000/page/3');"));
+
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Remove page actions
+
+Use this approach when previously assigned open and close actions should be cleared from a page.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and ensure the target page exists.
+2. Remove all actions from that page.
+3. Save the updated document.
+
+```java
+public static void removePageActions(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        if (document.getPages().size() < 3) {
+            System.out.println("Error: The document does not have at least 3 pages.");
+            return;
+        }
+
+        Page page = document.getPages().get_Item(3);
+        page.getActions().removeActions();
+
+        document.save(outputFile.toString());
+    }
+}
+```

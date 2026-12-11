@@ -1,0 +1,65 @@
+---
+title: "Sign PDF Documents from a Smart Card in Java"
+sidebar_label: "Sign PDF Documents from a Smart Card in Java"
+sidebar_key: "java-pdf-sign-pdf-document-from-smart-card"
+sidebar_position: 30
+description: "Review the current Java example coverage for certificate-based PDF signing in Aspose.PDF."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/securing-and-signing/sign-pdf-document-from-smart-card/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "a91fc28297773a9c39ad6566341c3bcb34ba6bbe484c9ddde87f2110284e20c6"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/sign-pdf-document-from-smart-card/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/securing-and-signing/sign-pdf-document-from-smart-card/_index.md"
+source_snapshot_sha256: "fdc32986db8132f555d8719cabb8d9f9f93818fdd767a29c7dc2cd2b32f4d396"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+The current Java repository does not include a dedicated source-backed smart-card signing example under `facades/pdffilesignature`, but the following workflow shows the typical API pattern for signing a PDF with a certificate selected from a local certificate store.
+
+## Sign a PDF document from a smart card
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/pdffilesignature/" target="_blank" rel="nofollow noopener noreferrer">PdfFileSignature</a> facade and bind the source PDF document.
+3. Retrieve the local certificate and create the required <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/externalsignature/" target="_blank" rel="nofollow noopener noreferrer">ExternalSignature</a>.
+4. Configure the visual signature appearance and the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/rectangle/" target="_blank" rel="nofollow noopener noreferrer">Rectangle</a>.
+5. Apply the signature to the PDF document through <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/pdffilesignature/" target="_blank" rel="nofollow noopener noreferrer">PdfFileSignature</a>.
+6. Save the updated PDF document.
+7. Bind the loaded document to the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/pdffilesignature/" target="_blank" rel="nofollow noopener noreferrer">PdfFileSignature</a> facade with `bindPdf(...)`.
+8. Retrieve the local certificate that represents the smart-card credential by calling `getLocalCertificate()`.
+9. Check whether a certificate was found. If not, save the unchanged output file and stop the workflow.
+10. Create an <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/externalsignature/" target="_blank" rel="nofollow noopener noreferrer">ExternalSignature</a> from the selected certificate.
+11. Set the visual signature appearance image with `setSignatureAppearance(...)`.
+12. Call `sign(...)` with the target page, reason, contact, location, visibility flag, signature <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/rectangle/" target="_blank" rel="nofollow noopener noreferrer">Rectangle</a>, and external signature object.
+13. Save the signed PDF to the output path.
+
+```java
+public static void signWithSmartCard(Path inputFile, Path outputFile, Path pngFile) {
+    try (Document document = new Document(inputFile.toString());
+            PdfFileSignature pdfSignature = new PdfFileSignature()) {
+        pdfSignature.bindPdf(document);
+        X509Certificate2 selectedCertificate = getLocalCertificate();
+        if (selectedCertificate == null) {
+            System.out.println("Local certificate was not found.");
+            document.save(outputFile.toString());
+            return;
+        }
+
+        ExternalSignature externalSignature = new ExternalSignature(selectedCertificate, null);
+        pdfSignature.setSignatureAppearance(pngFile.toString());
+        pdfSignature.sign(1, "Reason", "Contact", "Location", true,
+                new java.awt.Rectangle(100, 100, 200, 200), externalSignature);
+        pdfSignature.save(outputFile.toString());
+    }
+}
+```

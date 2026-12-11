@@ -1,0 +1,153 @@
+---
+title: "Work with PDF Operators in Java"
+sidebar_label: "Work with PDF Operators in Java"
+sidebar_key: "java-pdf-working-with-operators"
+sidebar_position: 90
+description: "Learn how to use low-level PDF operators in Java for content stream manipulation, image placement, XForm reuse, and graphics cleanup."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/working-with-operators/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "5e4eddda41a918d8b5c0fbc019f9426505755ebb92c381a685fecea219f74395"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/working-with-operators/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/working-with-operators/_index.md"
+source_snapshot_sha256: "169f1db2abb55b0fcc6912f16e650f601f0262fa98dcd84c4ada57b9bf74b03d"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+## Introduction to the PDF Operators and Their Usage
+
+An operator is a PDF keyword specifying some action that shall be performed, such as painting a graphical shape on the page. An operator keyword is distinguished from a named object by the absence of an initial solidus character (2Fh). Operators are meaningful only inside the content stream.
+
+A content stream is a PDF stream object whose data consists of instructions describing the graphical elements to be painted on a page. More details about PDF operators can be found in the <a href="https://opensource.adobe.com/dc-acrobat-sdk-docs/" target="_blank" rel="nofollow noopener noreferrer">PDF specification</a>.
+
+Use this page when you need direct control over a PDF content stream in Java, such as placing an image with explicit matrix math, reusing the same graphic multiple times through an XForm, or deleting low-level drawing instructions from a page.
+
+## Add an image with PDF operators
+
+Use low-level operators when image placement must be controlled precisely at the content-stream level instead of through higher-level layout APIs.
+
+1. Open the source PDF with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and get the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a>.
+2. Add the input image stream to the page resources and keep the returned resource name.
+3. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/rectangle/" target="_blank" rel="nofollow noopener noreferrer">Rectangle</a> that defines the target area and build a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/matrix/" target="_blank" rel="nofollow noopener noreferrer">Matrix</a> from its bounds.
+4. Use <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/gsave/" target="_blank" rel="nofollow noopener noreferrer">GSave</a> to preserve the current graphics state, <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/concatenatematrix/" target="_blank" rel="nofollow noopener noreferrer">ConcatenateMatrix</a> to position the image, <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/do/" target="_blank" rel="nofollow noopener noreferrer">Do</a> to paint it, and <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/grestore/" target="_blank" rel="nofollow noopener noreferrer">GRestore</a> to restore the prior state.
+5. Save the updated PDF document.
+
+```java
+public static void addImageUsingPdfOperators(Path inputFile, Path imageFile, Path outputFile) throws Exception {
+    try (Document document = new Document(inputFile.toString());
+         InputStream imageStream = Files.newInputStream(imageFile)) {
+        Page page = document.getPages().get_Item(1);
+        String imageName = page.getResources().getImages().add(imageStream);
+
+        Rectangle rectangle = new Rectangle(100, 100, 200, 200, true);
+        Matrix matrix = new Matrix(new double[]{
+                rectangle.getURX() - rectangle.getLLX(),
+                0,
+                0,
+                rectangle.getURY() - rectangle.getLLY(),
+                rectangle.getLLX(),
+                rectangle.getLLY()
+        });
+
+        page.getContents().add(new GSave());
+        page.getContents().add(new ConcatenateMatrix(matrix));
+        page.getContents().add(new Do(imageName));
+        page.getContents().add(new GRestore());
+        document.save(outputFile.toString());
+    }
+    System.out.println("Image added with PDF operators to " + outputFile);
+}
+```
+
+## Draw reusable XForm content on a page
+
+Use this approach when the same image or graphic should be rendered more than once without duplicating the resource in the PDF file.
+
+1. Open the source PDF with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>, get the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a>, and access its <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/operatorcollection/" target="_blank" rel="nofollow noopener noreferrer">OperatorCollection</a>.
+2. Wrap the existing page contents with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/gsave/" target="_blank" rel="nofollow noopener noreferrer">GSave</a> and <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/grestore/" target="_blank" rel="nofollow noopener noreferrer">GRestore</a> so later transformations do not leak into the original content stream.
+3. Create an <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/xform/" target="_blank" rel="nofollow noopener noreferrer">XForm</a> resource, add the image to the form resources, and use <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/concatenatematrix/" target="_blank" rel="nofollow noopener noreferrer">ConcatenateMatrix</a> plus <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/do/" target="_blank" rel="nofollow noopener noreferrer">Do</a> to draw the image inside the form.
+4. Place the same form at multiple page coordinates by adding a translation matrix and executing the form name with the `Do` operator.
+5. Restore the graphics state and save the output PDF.
+
+```java
+public static void drawXFormOnPage(Path inputFile, Path imageFile, Path outputFile) throws Exception {
+    try (Document document = new Document(inputFile.toString());
+         InputStream imageStream = Files.newInputStream(imageFile)) {
+        Page page = document.getPages().get_Item(1);
+        OperatorCollection pageContents = page.getContents();
+
+        pageContents.insert(1, new GSave());
+        pageContents.add(new GRestore());
+        pageContents.add(new GSave());
+
+        XForm form = XForm.createNewForm(page, document);
+        page.getResources().getForms().add(form);
+
+        form.getContents().add(new GSave());
+        form.getContents().add(new ConcatenateMatrix(200, 0, 0, 200, 0, 0));
+        String imageName = form.getResources().getImages().add(imageStream);
+        form.getContents().add(new Do(imageName));
+        form.getContents().add(new GRestore());
+
+        addFormAt(pageContents, form.getName(), 100, 500);
+        addFormAt(pageContents, form.getName(), 100, 300);
+
+        pageContents.add(new GRestore());
+        document.save(outputFile.toString());
+    }
+    System.out.println("XForm drawn on page in " + outputFile);
+}
+
+private static void addFormAt(OperatorCollection pageContents, String formName, double x, double y) {
+    pageContents.add(new GSave());
+    pageContents.add(new ConcatenateMatrix(1, 0, 0, 1, x, y));
+    pageContents.add(new Do(formName));
+    pageContents.add(new GRestore());
+}
+```
+
+## Remove graphics operators from a page
+
+Use this example when a page contains vector drawing operators that should be removed directly from the content stream.
+
+1. Open the source PDF with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and get the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a>.
+2. Iterate through the page content operators and collect instances of <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/stroke/" target="_blank" rel="nofollow noopener noreferrer">Stroke</a>, <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/closepathstroke/" target="_blank" rel="nofollow noopener noreferrer">ClosePathStroke</a>, and <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.operators/fill/" target="_blank" rel="nofollow noopener noreferrer">Fill</a>.
+3. Delete the collected operators from the page contents and save the updated PDF.
+
+This technique removes the targeted drawing instructions only. If the page also contains related text labels or other non-graphic operators, those items remain in the content stream and may need a separate cleanup pass.
+
+```java
+public static void removeGraphicsObjects(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        Page page = document.getPages().get_Item(1);
+        List<Operator> operatorsToRemove = new ArrayList<>();
+        for (Object item : page.getContents()) {
+            Operator operator = (Operator) item;
+            if (operator instanceof Stroke || operator instanceof ClosePathStroke || operator instanceof Fill) {
+                operatorsToRemove.add(operator);
+            }
+        }
+        page.getContents().delete(operatorsToRemove);
+        document.save(outputFile.toString());
+    }
+    System.out.println("Graphics operators removed in " + outputFile);
+}
+```
+
+## Related Topics
+
+- [Advanced PDF operations in Java](/java/pdf/advanced-operations/)
+- [Work with images in PDF using Java](/java/pdf/working-with-images/)
+- [Work with PDF pages in Java](/java/pdf/working-with-pages/)
+- [Work with Vector Graphics in Java](/java/pdf/working-with-vector-graphics/)

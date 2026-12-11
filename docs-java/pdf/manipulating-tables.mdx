@@ -1,0 +1,94 @@
+---
+title: "Manipulate Tables in Existing PDF Documents"
+sidebar_label: "Manipulate Tables in Existing PDF Documents"
+sidebar_key: "java-pdf-manipulating-tables"
+sidebar_position: 40
+description: "Learn how to inspect and modify tables in existing PDF documents using Java."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/working-with-tables/manipulate-tables-in-existing-pdf/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "4396fb61714b16942d9e472435e51d70c54445f7a7dc44d7ea8bcd5da1fd065d"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/manipulating-tables/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/working-with-tables/manipulate-tables-in-existing-pdf/_index.md"
+source_snapshot_sha256: "bd84e55dc2c0b785dcc9ac0eb20c7dce2d344bb7010e666c4e4acd8296cf7747"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Use `TableAbsorber` when you need to locate existing tables and update their content.
+
+## Replace text inside a table cell
+
+Use this example when the text in a detected cell should be updated without rebuilding the whole table.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and visit the page with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/tableabsorber/" target="_blank" rel="nofollow noopener noreferrer">TableAbsorber</a>.
+2. Validate that the target table and cell text fragments exist.
+3. Replace the cell text and save the updated document.
+
+```java
+public static void replaceCells(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        TableAbsorber absorber = new TableAbsorber();
+        absorber.visit(document.getPages().get_Item(1));
+
+        if (absorber.getTableList().isEmpty()) {
+            throw new IllegalStateException("No tables were found on page 1.");
+        }
+        if (absorber.getTableList().get(0).getRowList().get(0).getCellList().get(0).getTextFragments().size() == 0) {
+            throw new IllegalStateException("The target cell has no text fragments.");
+        }
+
+        absorber.getTableList().get(0).getRowList().get(0).getCellList().get(0)
+                .getTextFragments().get_Item(1).setText("New Value");
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Replace a detected table with a new table
+
+Use this example when the original table should be fully replaced by a newly constructed one.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and detect tables on the page.
+2. Create a new <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/table/" target="_blank" rel="nofollow noopener noreferrer">Table</a> with the desired structure.
+3. Replace the absorbed table and save the output PDF.
+
+```java
+public static void replaceTable(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        TableAbsorber absorber = new TableAbsorber();
+        absorber.visit(document.getPages().get_Item(1));
+
+        if (absorber.getTableList().isEmpty()) {
+            throw new IllegalStateException("No tables were found on page 1.");
+        }
+
+        AbsorbedTable oldTable = absorber.getTableList().get(0);
+        Table newTable = new Table();
+        newTable.setColumnWidths("100 100 100");
+        newTable.setDefaultCellBorder(new BorderInfo(BorderSide.All, 1.0f));
+
+        Row row = newTable.getRows().add();
+        row.getCells().add("Col 1");
+        row.getCells().add("Col 2");
+        row.getCells().add("Col 3");
+        row = newTable.getRows().add();
+        row.getCells().add("Col 12");
+        row.getCells().add("Col 22");
+        row.getCells().add("Col 32");
+
+        absorber.replace(document.getPages().get_Item(1), oldTable, newTable);
+        document.save(outputFile.toString());
+    }
+}
+```

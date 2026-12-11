@@ -1,0 +1,210 @@
+---
+title: "Work with Vector Graphics in Java"
+sidebar_label: "Work with Vector Graphics in Java"
+sidebar_key: "java-pdf-working-with-vector-graphics"
+sidebar_position: 100
+description: "Learn how to extract, move, remove, copy, and export vector graphics in PDF documents using Java."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/working-with-vector-graphics/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "e3f9c5e0ea38caa8148d81b9ee0ed5664859bfe515e421beaf241dfb972a7163"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/working-with-vector-graphics/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/working-with-vector-graphics/_index.md"
+source_snapshot_sha256: "193c2b4214f903263b3e9b2aa6a9756ac92534a1ee3a2a7e589ab1e039a89c8c"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Aspose.PDF for Java exposes vector content through `GraphicsAbsorber` and `GraphicElement` objects. This lets you inspect low-level vector elements on a page and then update, remove, copy, or export them.
+
+## Inspect vector graphics on a page
+
+Use this example when you need to enumerate vector elements and inspect their page, position, and operator count.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a> and visit the target page.
+3. Iterate through the absorbed <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/vector/graphicelement/" target="_blank" rel="nofollow noopener noreferrer">GraphicElement</a> objects and output their properties.
+
+```java
+public static void usingGraphicsAbsorber(Path inputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber graphicsAbsorber = new GraphicsAbsorber();
+        try {
+            Page page = document.getPages().get_Item(1);
+            graphicsAbsorber.visit(page);
+            for (GraphicElement element : graphicsAbsorber.getElements()) {
+                System.out.println("Page Number: " + element.getSourcePage().getNumber());
+                System.out.println("Position: (" + element.getPosition().getX() + ", "
+                        + element.getPosition().getY() + ")");
+                System.out.println("Number of Operators: " + element.getOperators().size());
+            }
+        } finally {
+            graphicsAbsorber.dispose();
+        }
+    }
+}
+```
+
+## Move vector graphics on the page
+
+Use this example when all detected vector elements should be shifted to a new position.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Visit the target page with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a> and temporarily suppress updates.
+3. Change the position of each absorbed element, resume updates, and save the document.
+
+```java
+public static void moveGraphics(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber graphicsAbsorber = new GraphicsAbsorber();
+        try {
+            Page page = document.getPages().get_Item(1);
+            graphicsAbsorber.visit(page);
+            graphicsAbsorber.suppressUpdate();
+            for (GraphicElement element : graphicsAbsorber.getElements()) {
+                Point position = element.getPosition();
+                element.setPosition(new Point(position.getX() + 150, position.getY() - 10));
+            }
+            graphicsAbsorber.resumeUpdate();
+        } finally {
+            graphicsAbsorber.dispose();
+        }
+        document.save(outputFile.toString());
+    }
+    System.out.println("Vector graphics moved in " + outputFile);
+}
+```
+
+## Remove vector graphics by position with element removal
+
+Use this example when vector elements inside a specific rectangle should be deleted one by one.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Visit the page with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a> and define the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/rectangle/" target="_blank" rel="nofollow noopener noreferrer">Rectangle</a>.
+3. Remove the matching elements, resume updates, and save the document.
+
+```java
+public static void removeGraphicsMethod1(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber graphicsAbsorber = new GraphicsAbsorber();
+        try {
+            Page page = document.getPages().get_Item(1);
+            Rectangle rectangle = new Rectangle(70, 248, 170, 252, true);
+            graphicsAbsorber.visit(page);
+            graphicsAbsorber.suppressUpdate();
+            for (GraphicElement element : graphicsAbsorber.getElements()) {
+                if (rectangle.contains(element.getPosition(), false)) {
+                    element.remove();
+                }
+            }
+            graphicsAbsorber.resumeUpdate();
+        } finally {
+            graphicsAbsorber.dispose();
+        }
+        document.save(outputFile.toString());
+    }
+    System.out.println("Vector graphics removed with method 1 in " + outputFile);
+}
+```
+
+## Remove vector graphics by deleting a collection
+
+Use this example when matching vector elements should be collected first and then removed in one page operation.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Visit the page with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a> and collect the matching elements.
+3. Delete the collected graphics from the page contents and save the updated document.
+
+```java
+public static void removeGraphicsMethod2(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber graphicsAbsorber = new GraphicsAbsorber();
+        try {
+            Page page = document.getPages().get_Item(1);
+            Rectangle rectangle = new Rectangle(70, 248, 170, 252, true);
+            graphicsAbsorber.visit(page);
+            GraphicElementCollection removedElements = new GraphicElementCollection();
+            for (GraphicElement element : graphicsAbsorber.getElements()) {
+                if (rectangle.contains(element.getPosition(), false)) {
+                    removedElements.add(element);
+                }
+            }
+            page.getContents().suppressUpdate();
+            page.deleteGraphics(removedElements);
+            page.getContents().resumeUpdate();
+        } finally {
+            graphicsAbsorber.dispose();
+        }
+        document.save(outputFile.toString());
+    }
+    System.out.println("Vector graphics removed with method 2 in " + outputFile);
+}
+```
+
+## Copy vector graphics to another page element by element
+
+Use this example when each absorbed vector element should be added individually to a new page.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and add a destination page.
+2. Visit the source page with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a>.
+3. Add each <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/vector/graphicelement/" target="_blank" rel="nofollow noopener noreferrer">GraphicElement</a> to the destination page and save the document.
+
+```java
+public static void addToAnotherPageMethod1(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber graphicsAbsorber = new GraphicsAbsorber();
+        try {
+            Page page1 = document.getPages().get_Item(1);
+            Page page2 = document.getPages().add();
+            graphicsAbsorber.visit(page1);
+            page2.getContents().suppressUpdate();
+            for (GraphicElement element : graphicsAbsorber.getElements()) {
+                element.addOnPage(page2);
+            }
+            page2.getContents().resumeUpdate();
+        } finally {
+            graphicsAbsorber.dispose();
+        }
+        document.save(outputFile.toString());
+    }
+    System.out.println("Vector graphics copied with method 1 in " + outputFile);
+}
+```
+
+## Copy vector graphics to another page as a collection
+
+Use this example when the entire absorbed vector graphic collection should be copied to a new page in one call.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and add a destination page.
+2. Visit the source page with <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/vector/graphicsabsorber/" target="_blank" rel="nofollow noopener noreferrer">GraphicsAbsorber</a>.
+3. Add the absorbed graphics collection to the destination page and save the document.
+
+```java
+public static void addToAnotherPageMethod2(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        GraphicsAbsorber graphicsAbsorber = new GraphicsAbsorber();
+        try {
+            Page page1 = document.getPages().get_Item(1);
+            Page page2 = document.getPages().add();
+            graphicsAbsorber.visit(page1);
+            page2.getContents().suppressUpdate();
+            page2.addGraphics(graphicsAbsorber.getElements());
+            page2.getContents().resumeUpdate();
+        } finally {
+            graphicsAbsorber.dispose();
+        }
+        document.save(outputFile.toString());
+    }
+    System.out.println("Vector graphics copied with method 2 in " + outputFile);
+}
+```

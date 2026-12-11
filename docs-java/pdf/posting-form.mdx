@@ -1,0 +1,73 @@
+---
+title: "Posting Forms in PDF via Java"
+sidebar_label: "Posting Forms in PDF via Java"
+sidebar_key: "java-pdf-posting-form"
+sidebar_position: 75
+description: "Add submit buttons and submission actions to PDF AcroForms using Aspose.PDF for Java."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/working-with-forms/acroforms/posting-form/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "54a416fe753612d7d9bc6117cc11e9e71eab0e7b9e9ea50d746551fa618dc65b"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/posting-form/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/working-with-forms/acroforms/posting-form/_index.md"
+source_snapshot_sha256: "aeeec46bd2a4189a203de934bf39e16e174bf2759d645089e10181f93b92507b"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Aspose.PDF for Java supports both facade-based and DOM-based submit button creation.
+
+## Add a submit button with FormEditor
+
+1. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/formeditor/" target="_blank" rel="nofollow noopener noreferrer">FormEditor</a> facade for the source PDF document.
+2. Add the configured submit button object through the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/formeditor/" target="_blank" rel="nofollow noopener noreferrer">FormEditor</a> facade.
+3. Save the updated PDF document.
+
+```java
+public static void addSubmitButton(Path inputFile, Path outputFile) {
+    FormEditor editor = new FormEditor();
+    editor.bindPdf(inputFile.toString());
+    try {
+        editor.addSubmitBtn("submitbutton", 1, "Submit", "http://localhost/testing/show",
+                100, 450, 150, 475);
+        editor.save(outputFile.toString());
+    } finally {
+        editor.close();
+    }
+}
+```
+
+## Add a submit action manually
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/submitformaction/" target="_blank" rel="nofollow noopener noreferrer">SubmitFormAction</a> and URL <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/filespecification/" target="_blank" rel="nofollow noopener noreferrer">FileSpecification</a>.
+3. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/buttonfield/" target="_blank" rel="nofollow noopener noreferrer">ButtonField</a> on the target <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/page/" target="_blank" rel="nofollow noopener noreferrer">Page</a> and assign the submit action.
+4. Save the updated PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+
+```java
+public static void addSubmitAction(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        SubmitFormAction submitAction = new SubmitFormAction();
+        submitAction.setUrl(new FileSpecification("http://localhost:3000/submit"));
+        submitAction.setFlags(SubmitFormAction.EXPORT_FORMAT | SubmitFormAction.SUBMIT_COORDINATES);
+
+        ButtonField submitButton = new ButtonField(document.getPages().get_Item(1), new Rectangle(10, 10, 100, 40));
+        submitButton.setPartialName("SubmitButton");
+        submitButton.setValue("Submit");
+        submitButton.getPdfActions().add(submitAction);
+
+        document.getForm().add(submitButton, 1);
+        document.save(outputFile.toString());
+    }
+}
+```

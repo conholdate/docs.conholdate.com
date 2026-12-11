@@ -1,0 +1,96 @@
+---
+title: "Add digital signature or digitally sign PDF in Java"
+sidebar_label: "Add digital signature or digitally sign PDF in Java"
+sidebar_key: "java-pdf-digitally-sign-pdf-file"
+sidebar_position: 10
+description: "Learn how to digitally sign and certify PDF documents in Java using Aspose.PDF."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/securing-and-signing/digitally-sign-pdf-file/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "451935aac3a02ba2aba82878366ddc04ff931d0011b3990f24a0f307412e66dc"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/digitally-sign-pdf-file/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/securing-and-signing/digitally-sign-pdf-file/_index.md"
+source_snapshot_sha256: "c04f1e2c02dfda78a6166fbbfcc812135febeeb9ce4e377d60d6cb83d40e6263"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Aspose.PDF for Java supports multiple signing flows through `PdfFileSignature`.
+
+## Sign a PDF with a certificate object
+
+1. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/pdffilesignature/" target="_blank" rel="nofollow noopener noreferrer">PdfFileSignature</a> facade and bind the source PDF document.
+2. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/pkcs7/" target="_blank" rel="nofollow noopener noreferrer">PKCS7</a> signature object and configure the signing options.
+3. Apply the signature to the PDF document through <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/pdffilesignature/" target="_blank" rel="nofollow noopener noreferrer">PdfFileSignature</a>.
+4. Save the updated PDF document.
+
+```java
+public static void signPdfWithCertificateObject(Path inputFile, Path certificateFile, Path outputFile) {
+    PdfFileSignature pdfSignature = new PdfFileSignature();
+    try {
+        pdfSignature.bindPdf(inputFile.toString());
+        pdfSignature.sign(1, false, signatureRectangle(), createPkcs7(certificateFile, "Document approval"));
+        pdfSignature.save(outputFile.toString());
+    } finally {
+        pdfSignature.close();
+    }
+}
+```
+
+This approach builds a `PKCS7` signature object first and then applies it to page 1.
+
+## Sign a PDF with basic certificate parameters
+
+1. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/pdffilesignature/" target="_blank" rel="nofollow noopener noreferrer">PdfFileSignature</a> facade and bind the source PDF document.
+2. Configure the certificate parameters required by the signing example.
+3. Apply the signature to the PDF document through <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/pdffilesignature/" target="_blank" rel="nofollow noopener noreferrer">PdfFileSignature</a>.
+4. Save the updated PDF document.
+
+```java
+public static void signPdfWithBasicParameters(Path inputFile, Path certificateFile, Path outputFile) {
+    PdfFileSignature pdfSignature = new PdfFileSignature();
+    try {
+        pdfSignature.bindPdf(inputFile.toString());
+        pdfSignature.setCertificate(certificateFile.toString(), CERTIFICATE_PASSWORD);
+        pdfSignature.sign(1, "Document approval", "qa@example.com", "New York, USA", false, signatureRectangle());
+        pdfSignature.save(outputFile.toString());
+    } finally {
+        pdfSignature.close();
+    }
+}
+```
+
+## Certify a PDF with DocMDP
+
+Use a document modification detection and prevention signature when you need certification-level restrictions:
+
+1. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf.facades/pdffilesignature/" target="_blank" rel="nofollow noopener noreferrer">PdfFileSignature</a> facade and bind the source PDF document.
+2. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/docmdpsignature/" target="_blank" rel="nofollow noopener noreferrer">DocMDPSignature</a> object and configure the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/docmdpaccesspermissions/" target="_blank" rel="nofollow noopener noreferrer">DocMDPAccessPermissions</a> signing options.
+3. Apply the certification signature and save the updated PDF document.
+
+```java
+public static void certifyPdfWithMdpSignature(Path inputFile, Path certificateFile, Path outputFile) {
+    PdfFileSignature pdfSignature = new PdfFileSignature();
+    try {
+        pdfSignature.bindPdf(inputFile.toString());
+        DocMDPSignature signature = new DocMDPSignature(
+                createPkcs7(certificateFile, "Certified for form filling and signing"),
+                DocMDPAccessPermissions.FillingInForms);
+        pdfSignature.certify(1, "Certified for form filling and signing", "security@example.com",
+                "New York, USA", true, signatureRectangle(), signature);
+        pdfSignature.save(outputFile.toString());
+    } finally {
+        pdfSignature.close();
+    }
+}
+```

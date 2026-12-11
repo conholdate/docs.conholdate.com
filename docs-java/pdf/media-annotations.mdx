@@ -1,0 +1,245 @@
+---
+title: "Media Annotations in PDF"
+sidebar_label: "Media Annotations in PDF"
+sidebar_key: "java-pdf-media-annotations"
+sidebar_position: 40
+description: "Learn how to work with sound, screen, rich media, and 3D PDF annotation APIs in Java, with step-by-step guidance for common multimedia workflows."
+product: "pdf"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-pdf/Aspose.PDF-Documentation"
+source_path: "en/java/advanced-operations/annotations/add-delete-and-get-annotation/media-annotations/_index.md"
+source_commit: "1e64f603ac4a6d5bfb419b3a846d90d09db512a5"
+source_sha256: "601a8d1f02ba4862d111ea52f76245a9de376b8b40ba137785f1461d278352c1"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/pdf/java/media-annotations/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-pdf/Aspose.PDF-Documentation/1e64f603ac4a6d5bfb419b3a846d90d09db512a5/en/java/advanced-operations/annotations/add-delete-and-get-annotation/media-annotations/_index.md"
+source_snapshot_sha256: "79dc06faa7a1c21b8cd5d7f4b39848731576e18dd8160c8b851344e43082b689"
+---
+
+:::info
+Aspose.PDF for Java is included in Conholdate.Total for Java.
+:::
+
+
+Media annotations in PDF typically cover embedded or linked multimedia content such as sound clips, screen playback regions, rich media containers, and 3D models.
+
+## Add a rich media annotation
+
+Use this example when a PDF page should host embedded video content with a custom player, poster image, and skin.
+
+1. Create a new PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and add a page.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/richmediaannotation/" target="_blank" rel="nofollow noopener noreferrer">RichMediaAnnotation</a>, configure the player assets, poster, and content stream.
+3. Add the annotation to the page and save the output document.
+
+```java
+public static void richMediaAnnotationsAdd(Path mediaDir, Path outputFile) throws Exception {
+    String pathToAdobeApp = "C:\\Program Files (x86)\\Adobe\\Acrobat 2017\\Acrobat\\Multimedia Skins";
+
+    try (Document document = new Document()) {
+        Page page = document.getPages().add();
+
+        String videoName = "file_example_MP4_480_1_5MG.mp4";
+        String posterName = "file_example_MP4_480_1_5MG_poster.jpg";
+        String skinName = "SkinOverAllNoFullNoCaption.swf";
+
+        RichMediaAnnotation richMediaAnnotation = new RichMediaAnnotation(
+                page,
+                new Rectangle(100, 500, 300, 600, true));
+
+        String playerPath = pathToAdobeApp + "\\Players\\Videoplayer.swf";
+        richMediaAnnotation.setCustomPlayer(new FileInputStream(playerPath));
+        richMediaAnnotation.setCustomFlashVariables("source=" + videoName + "&skin=" + skinName);
+
+        String skinPath = pathToAdobeApp + "\\" + skinName;
+        richMediaAnnotation.addCustomData(skinName, new FileInputStream(skinPath));
+
+        Path posterPath = mediaDir.resolve(posterName);
+        richMediaAnnotation.setPoster(new FileInputStream(posterPath.toString()));
+
+        Path videoPath = mediaDir.resolve(videoName);
+        try (FileInputStream videoStream = new FileInputStream(videoPath.toString())) {
+            richMediaAnnotation.setContent(videoName, videoStream);
+        }
+
+        richMediaAnnotation.setType(RichMediaAnnotation.ContentType.Video);
+        richMediaAnnotation.setActivateOn(RichMediaAnnotation.ActivationEvent.Click);
+        richMediaAnnotation.update();
+
+        page.getAnnotations().add(richMediaAnnotation);
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Delete rich media annotations
+
+This example removes existing rich media annotations from a page.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Collect annotations of type <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/annotationtype/" target="_blank" rel="nofollow noopener noreferrer">AnnotationType</a>.`RichMedia`.
+3. Delete the collected annotations and save the updated document.
+
+```java
+public static void richMediaAnnotationsDelete(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        Page page = document.getPages().get_Item(1);
+
+        List<Annotation> toDelete = new ArrayList<>();
+        for (Annotation annotation : page.getAnnotations()) {
+            if (annotation.getAnnotationType() == AnnotationType.RichMedia) {
+                toDelete.add(annotation);
+            }
+        }
+        for (Annotation annotation : toDelete) {
+            page.getAnnotations().delete(annotation);
+        }
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Get multimedia annotations
+
+Use this example to inspect screen, sound, and rich media annotations already present on the page.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Define the set of multimedia annotation types you want to detect.
+3. Iterate through page annotations and print the type and rectangle for each match.
+
+```java
+public static void multimediaAnnotationsGet(Path inputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        Set<AnnotationType> targetTypes = Set.of(
+                AnnotationType.Screen,
+                AnnotationType.Sound,
+                AnnotationType.RichMedia);
+
+        for (Annotation annotation : document.getPages().get_Item(1).getAnnotations()) {
+            if (targetTypes.contains(annotation.getAnnotationType())) {
+                System.out.println(annotation.getAnnotationType() + " [" + annotation.getRect() + "]");
+            }
+        }
+    }
+}
+```
+
+## Add a 3D annotation
+
+This example adds an interactive 3D model view with predefined perspectives and rendering options.
+
+1. Create a new PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Load the model into <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/pdf3dcontent/" target="_blank" rel="nofollow noopener noreferrer">PDF3DContent</a> and configure a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/pdf3dartwork/" target="_blank" rel="nofollow noopener noreferrer">PDF3DArtwork</a>.
+3. Create the <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/pdf3dannotation/" target="_blank" rel="nofollow noopener noreferrer">PDF3DAnnotation</a>, add it to a page, and save the document.
+
+```java
+public static void annotation3dAdd(Path modelFile, Path outputFile) {
+    try (Document document = new Document()) {
+        PDF3DContent pdf3dContent = new PDF3DContent(modelFile.toString());
+        PDF3DArtwork pdf3dArtwork = new PDF3DArtwork(document, pdf3dContent);
+        pdf3dArtwork.setLightingScheme(new PDF3DLightingScheme(LightingSchemeType.CAD));
+        pdf3dArtwork.setRenderMode(new PDF3DRenderMode(RenderModeType.Solid));
+
+        Matrix3D topMatrix = new Matrix3D(
+                1, 0, 0,
+                0, -1, 0,
+                0, 0, -1,
+                0.10271, 0.08184, 0.273836);
+
+        Matrix3D frontMatrix = new Matrix3D(
+                0, -1, 0,
+                0, 0, 1,
+                -1, 0, 0,
+                0.332652, 0.08184, 0.085273);
+
+        pdf3dArtwork.getViewArray().add(new PDF3DView(document, topMatrix, 0.188563, "Top"));
+        pdf3dArtwork.getViewArray().add(new PDF3DView(document, frontMatrix, 0.188563, "Left"));
+
+        Page page = document.getPages().add();
+
+        PDF3DAnnotation pdf3dAnnotation = new PDF3DAnnotation(
+                page,
+                new Rectangle(100, 500, 300, 700, true),
+                pdf3dArtwork);
+
+        pdf3dAnnotation.setBorder(new com.aspose.pdf.Border(pdf3dAnnotation));
+        pdf3dAnnotation.setDefaultViewIndex(1);
+        pdf3dAnnotation.setFlags(AnnotationFlags.NoZoom);
+        pdf3dAnnotation.setName(modelFile.getFileName().toString());
+
+        page.getAnnotations().add(pdf3dAnnotation);
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Add a screen annotation
+
+Use this example when a page should reference a media file through a screen playback region.
+
+1. Create a new PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a> and add a page.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/screenannotation/" target="_blank" rel="nofollow noopener noreferrer">ScreenAnnotation</a> for the media file and target rectangle.
+3. Add the annotation to the page and save the document.
+
+```java
+public static void screenAnnotationWithMediaAdd(Path mediaFile, Path outputFile) {
+    try (Document document = new Document()) {
+        Page page = document.getPages().add();
+
+        ScreenAnnotation screenAnnotation = new ScreenAnnotation(
+                page,
+                new Rectangle(170, 190, 470, 380, true),
+                mediaFile.toString());
+
+        page.getAnnotations().add(screenAnnotation);
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Add a sound annotation
+
+This example places a sound annotation on the page and associates it with a WAV file.
+
+1. Open the source PDF <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/document/" target="_blank" rel="nofollow noopener noreferrer">Document</a>.
+2. Create a <a href="https://reference.aspose.com/pdf/java/com.aspose.pdf/soundannotation/" target="_blank" rel="nofollow noopener noreferrer">SoundAnnotation</a> for the target audio file and configure its metadata.
+3. Add the annotation to the page and save the output document.
+
+```java
+public static void soundAnnotationAdd(Path inputFile, Path outputFile) {
+    try (Document document = new Document(inputFile.toString())) {
+        Page page = document.getPages().get_Item(1);
+
+        Path mediaFile = inputFile.getParent().resolve("file_example_WAV_1MG.wav");
+
+        SoundAnnotation soundAnnotation = new SoundAnnotation(
+                page,
+                new Rectangle(20, 700, 60, 740, true),
+                mediaFile.toString());
+
+        soundAnnotation.setColor(Color.getBlue());
+        soundAnnotation.setTitle("John Smith");
+        soundAnnotation.setSubject("Sound Annotation demo");
+
+        soundAnnotation.setPopup(new PopupAnnotation(
+                page,
+                new Rectangle(20, 700, 60, 740, true)));
+
+        page.getAnnotations().add(soundAnnotation);
+        document.save(outputFile.toString());
+    }
+}
+```
+
+## Related annotation topics
+
+- [Interactive Annotations](/java/pdf/interactive-annotations/)
+- [Markup Annotations](/java/pdf/markup-annotations/)
+- [Security Annotations](/java/pdf/security-annotations/)
+- [Shape Annotations](/java/pdf/shape-annotations/)
+- [Text Annotations](/java/pdf/text-based-annotations/)
+- [Watermark Annotations](/java/pdf/watermark-annotations/)
+- [Import and Export Annotations](/java/pdf/import-export-annotations/)
