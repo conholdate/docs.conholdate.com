@@ -266,5 +266,293 @@ module.exports = createChapterSidebar({pdf: [
         ]
       }
     ]
+  },
+  {
+    label: "Plugins",
+    doc: "pdf/plugins",
+    items: [
+      {
+        label: "Aspose.PDF Java for Struts 1.3",
+        doc: "pdf/aspose-pdf-java-for-struts-1-3",
+        items: [
+          "pdf/downloads-and-configure-aspose-pdf-in-struts-1-3",
+          "pdf/support-extend-and-contribute-to-aspose-pdf-in-struts"
+        ]
+      },
+      {
+        label: "Aspose.PDF Java for Ruby",
+        doc: "pdf/aspose-pdf-java-for-ruby",
+        items: [
+          "pdf/download-and-configure-aspose-pdf-in-ruby",
+          {
+            label: "Ruby Programmers Guide",
+            doc: "pdf/ruby-programmers-guide",
+            items: [
+              {
+                label: "Working with Document Object in Ruby",
+                doc: "pdf/working-with-document-object-in-ruby",
+                items: [
+                  "pdf/adding-javascript-in-ruby",
+                  "pdf/add-layers-to-pdf-file-in-ruby",
+                  "pdf/add-toc-to-existing-pdf-in-ruby",
+                  "pdf/get-document-window-and-page-display-properties-in-ruby",
+                  "pdf/get-pdf-file-information-in-ruby",
+                  "pdf/get-xmp-metadata-from-pdf-file-in-ruby",
+                  "pdf/optimize-pdf-document-for-the-web-in-ruby",
+                  "pdf/optimize-pdf-file-size-in-ruby",
+                  "pdf/remove-metadata-from-pdf-in-ruby",
+                  "pdf/set-document-window-and-page-display-properties-in-ruby",
+                  "pdf/set-pdf-expiration-in-ruby",
+                  "pdf/set-pdf-file-information-in-ruby"
+                ]
+              },
+              {
+                label: "Working with Pages in Ruby",
+                doc: "pdf/working-with-pages-in-ruby",
+                items: [
+                  "pdf/concatenate-pdf-files-in-ruby",
+                  "pdf/delete-a-particular-page-from-the-pdf-file-in-ruby",
+                  "pdf/get-a-particular-page-in-a-pdf-file-in-ruby",
+                  "pdf/get-page-count-of-pdf-in-ruby",
+                  "pdf/get-page-properties-in-ruby",
+                  "pdf/insert-an-empty-page-at-end-of-pdf-file-in-ruby",
+                  "pdf/insert-an-empty-page-into-a-pdf-file-in-ruby",
+                  "pdf/split-pdf-file-into-individual-pages-in-ruby",
+                  "pdf/update-page-dimensions-in-ruby"
+                ]
+              },
+              {
+                label: "Working with Text in Ruby",
+                doc: "pdf/working-with-text-in-ruby",
+                items: [
+                  "pdf/add-html-string-using-dom-in-ruby",
+                  "pdf/add-text-to-an-existing-pdf-file-in-ruby",
+                  "pdf/extract-text-from-all-the-pages-of-a-pdf-document-in-ruby"
+                ]
+              },
+              {
+                label: "Working with Document Conversion in Ruby",
+                doc: "pdf/working-with-document-conversion-in-ruby",
+                items: [
+                  "pdf/convert-html-to-pdf-format-in-ruby",
+                  "pdf/convert-pdf-pages-to-images-in-ruby",
+                  "pdf/convert-pdf-to-doc-or-docx-format-in-ruby",
+                  "pdf/convert-pdf-to-excel-workbook-in-ruby",
+                  "pdf/convert-pdf-to-svg-format-in-ruby",
+                  "pdf/convert-svg-file-to-pdf-format-in-ruby"
+                ]
+              }
+            ]
+          },
+          "pdf/support-extend-and-contribute-to-aspose-pdf-in-ruby"
+        ]
+      },
+      {
+        label: "Aspose.PDF Java for IntelliJ IDEA - Maven",
+        doc: "pdf/aspose-pdf-java-for-intellij-idea-maven",
+        items: [
+          "pdf/installing-and-using-aspose-pdf-for-intellij-idea-maven"
+        ]
+      },
+      {
+        label: "Aspose.PDF Java for Python",
+        doc: "pdf/aspose-pdf-java-for-python",
+        items: [
+          "pdf/download-and-configure-aspose-pdf-in-python",
+          {
+            label: "Python Programmers Guide",
+            doc: "pdf/python-programmers-guide",
+            items: [
+              {
+                label: "Working with Document Conversion in Python",
+                doc: "pdf/working-with-document-conversion-in-python",
+                items: [
+                  "pdf/convert-pdf-to-doc-or-docx-format-in-python",
+                  "pdf/convert-pdf-to-excel-workbook-in-python",
+                  "pdf/convert-pdf-to-svg-format-in-python",
+                  "pdf/convert-svg-file-to-pdf-format-in-python"
+                ]
+              },
+              {
+                label: "Working with Document Object in Python",
+                doc: "pdf/working-with-document-object-in-python",
+                items: [
+                  "pdf/adding-javascript-in-python",
+                  "pdf/add-toc-to-existing-pdf-in-python",
+                  "pdf/get-document-window-and-page-display-properties-in-python",
+                  "pdf/get-pdf-file-information-in-python",
+                  "pdf/get-xmp-metadata-from-pdf-file-in-python",
+                  "pdf/optimize-pdf-document-for-the-web-in-python",
+                  "pdf/remove-metadata-from-pdf-in-python",
+                  "pdf/set-pdf-expiration-in-python",
+                  "pdf/set-pdf-file-information-in-python"
+                ]
+              },
+              {
+                label: "Working with Pages in Python",
+                doc: "pdf/working-with-pages-in-python",
+                items: [
+                  "pdf/concatenate-pdf-files-in-python",
+                  "pdf/delete-a-particular-page-from-the-pdf-file-in-python",
+                  "pdf/get-a-particular-page-in-a-pdf-file-in-python",
+                  "pdf/get-page-count-of-pdf-in-python",
+                  "pdf/get-page-properties-in-python",
+                  "pdf/insert-an-empty-page-at-end-of-pdf-file-in-python",
+                  "pdf/insert-an-empty-page-into-a-pdf-file-in-python",
+                  "pdf/split-pdf-file-into-individual-pages-in-python",
+                  "pdf/update-page-dimensions-in-python"
+                ]
+              },
+              {
+                label: "Working with Text in Python",
+                doc: "pdf/working-with-text-in-python",
+                items: [
+                  "pdf/add-html-string-using-dom-in-python",
+                  "pdf/add-text-to-an-existing-pdf-file-in-python",
+                  "pdf/extract-text-from-all-the-pages-of-a-pdf-document-in-python"
+                ]
+              }
+            ]
+          },
+          "pdf/support-extend-and-contribute-to-aspose-pdf-in-python"
+        ]
+      },
+      {
+        label: "Aspose.PDF Java for PHP",
+        doc: "pdf/aspose-pdf-java-for-php",
+        items: [
+          "pdf/download-and-configure-aspose-pdf-in-php",
+          {
+            label: "PHP Programmers Guide",
+            doc: "pdf/php-programmers-guide",
+            items: [
+              {
+                label: "Working with Document Conversion in PHP",
+                doc: "pdf/working-with-document-conversion-in-php",
+                items: [
+                  "pdf/convert-pdf-to-doc-or-docx-format-in-php",
+                  "pdf/convert-pdf-to-excel-workbook-in-php",
+                  "pdf/convert-pdf-to-svg-format-in-php",
+                  "pdf/convert-svg-file-to-pdf-format-in-php"
+                ]
+              },
+              {
+                label: "Working with Document Object in PHP",
+                doc: "pdf/working-with-document-object-in-php",
+                items: [
+                  "pdf/adding-javascript-in-php",
+                  "pdf/add-toc-to-existing-pdf-in-php",
+                  "pdf/get-document-window-and-page-display-properties-in-php",
+                  "pdf/get-pdf-file-information-in-php",
+                  "pdf/get-xmp-metadata-from-pdf-file-in-php",
+                  "pdf/optimize-pdf-document-for-the-web-in-php",
+                  "pdf/remove-metadata-from-pdf-in-php",
+                  "pdf/set-pdf-expiration-in-php",
+                  "pdf/set-pdf-file-information-in-php"
+                ]
+              },
+              {
+                label: "Working with Pages in PHP",
+                doc: "pdf/working-with-pages-in-php",
+                items: [
+                  "pdf/concatenate-pdf-files-in-php",
+                  "pdf/delete-a-particular-page-from-the-pdf-file-in-php",
+                  "pdf/get-a-particular-page-in-a-pdf-file-in-php",
+                  "pdf/get-page-count-of-pdf-in-php",
+                  "pdf/get-page-properties-in-php",
+                  "pdf/insert-an-empty-page-at-end-of-pdf-file-in-php",
+                  "pdf/insert-an-empty-page-into-a-pdf-file-in-php",
+                  "pdf/split-pdf-file-into-individual-pages-in-php",
+                  "pdf/update-page-dimensions-in-php"
+                ]
+              },
+              {
+                label: "Working with Text in PHP",
+                doc: "pdf/working-with-text-in-php",
+                items: [
+                  "pdf/add-html-string-using-dom-in-php",
+                  "pdf/add-text-to-an-existing-pdf-file-in-php",
+                  "pdf/extract-text-from-all-the-pages-of-a-pdf-document-in-php"
+                ]
+              }
+            ]
+          },
+          "pdf/support-extend-and-contribute-to-aspose-pdf-in-php"
+        ]
+      },
+      {
+        label: "Aspose.PDF Java for Jython",
+        doc: "pdf/aspose-pdf-java-for-jython",
+        items: [
+          {
+            label: "Jython Programmers Guide",
+            doc: "pdf/jython-programmers-guide",
+            items: [
+              {
+                label: "Working With Document Conversion in Jython",
+                doc: "pdf/working-with-document-conversion-in-jython",
+                items: [
+                  "pdf/convert-pdf-to-doc-or-docx-format-in-jython",
+                  "pdf/convert-pdf-to-excel-workbook-in-jython",
+                  "pdf/convert-pdf-to-svg-format-in-jython",
+                  "pdf/convert-svg-file-to-pdf-format-in-jython"
+                ]
+              },
+              {
+                label: "Working With Document Object in Jython",
+                doc: "pdf/working-with-document-object-in-jython",
+                items: [
+                  "pdf/adding-javascript-using-dom-in-jython",
+                  "pdf/get-document-window-and-page-display-properties-in-jython",
+                  "pdf/get-pdf-file-information-in-jython",
+                  "pdf/get-xmp-metadata-from-pdf-file-in-jython",
+                  "pdf/optimize-pdf-document-in-jython",
+                  "pdf/set-pdf-expiration-in-jython",
+                  "pdf/set-pdf-file-information-in-jython"
+                ]
+              },
+              {
+                label: "Working With Pages in Jython",
+                doc: "pdf/working-with-pages-in-jython",
+                items: [
+                  "pdf/concatenate-pdf-files-in-jython",
+                  "pdf/delete-a-particular-page-from-the-pdf-file-in-jython",
+                  "pdf/get-number-of-pages-in-jython",
+                  "pdf/get-page-count-of-pdf-in-jython",
+                  "pdf/get-page-properties-in-jython",
+                  "pdf/insert-an-empty-page-at-end-of-pdf-file-in-jython",
+                  "pdf/insert-an-empty-page-into-a-pdf-file-in-jython",
+                  "pdf/split-pdf-file-into-individual-pages-in-jython",
+                  "pdf/update-page-dimensions-in-jython"
+                ]
+              },
+              {
+                label: "Working With Text in Jython",
+                doc: "pdf/working-with-text-in-jython",
+                items: [
+                  "pdf/add-html-string-using-dom-in-jython",
+                  "pdf/add-text-to-an-existing-pdf-file-in-jython",
+                  "pdf/extract-text-from-all-the-pages-of-a-pdf-document-in-jython"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        label: "Aspose.PDF Java for NetBeans - Maven",
+        doc: "pdf/aspose-pdf-java-for-netbeans-maven",
+        items: [
+          "pdf/installing-and-using-aspose-pdf-for-netbeans-maven"
+        ]
+      },
+      {
+        label: "Aspose.PDF Java using Maven for Eclipse",
+        doc: "pdf/aspose-pdf-java-using-maven-for-eclipse",
+        items: [
+          "pdf/installing-and-using-aspose-pdf-java-maven-for-eclipse"
+        ]
+      }
+    ]
   }
 ]});
