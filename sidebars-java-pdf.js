@@ -554,5 +554,296 @@ module.exports = createChapterSidebar({pdf: [
         ]
       }
     ]
+  },
+  {
+    label: "Working with PDF Facades",
+    doc: "pdf/working-with-facades",
+    items: [
+      {
+        label: "PdfFileEditor Class",
+        doc: "pdf/pdffileeditor-class",
+        items: [
+          {
+            label: "Booklet and N-Up Layout",
+            doc: "pdf/booklet-and-nup-layout",
+            items: [
+              "pdf/create-n-up-pdf-document",
+              "pdf/create-pdf-booklet"
+            ]
+          },
+          {
+            label: "Page Layout and Margins",
+            doc: "pdf/page-layout-and-margins",
+            items: [
+              "pdf/add-margins-to-pdf-pages",
+              "pdf/add-page-breaks-in-pdf",
+              "pdf/resize-pdf-page-contents"
+            ]
+          },
+          {
+            label: "Page Management",
+            doc: "pdf/page-management",
+            items: [
+              "pdf/append-pages-to-pdf",
+              "pdf/delete-pages-from-pdf",
+              "pdf/extract-pages-from-pdf",
+              "pdf/insert-pages-into-pdf"
+            ]
+          },
+          {
+            label: "Merge PDF Files",
+            doc: "pdf/page-merging",
+            items: [
+              "pdf/concatenate-pdf-files",
+              "pdf/concatenate-two-files"
+            ]
+          },
+          {
+            label: "Split PDF Documents",
+            doc: "pdf/splitting-pdf-documents",
+            items: [
+              "pdf/split-pdf-from-beginning",
+              "pdf/split-pdf-into-single-pages",
+              "pdf/split-pdf-to-end"
+            ]
+          }
+        ]
+      },
+      {
+        label: "PdfContentEditor Class",
+        doc: "pdf/pdfcontenteditor-class",
+        items: [
+          {
+            label: "Attachments",
+            doc: "pdf/pdfcontenteditor-attachments",
+            items: [
+              "pdf/add-attachment",
+              "pdf/remove-attachments"
+            ]
+          },
+          {
+            label: "Document Actions",
+            doc: "pdf/pdfcontenteditor-document-actions",
+            items: [
+              "pdf/add-document-action",
+              "pdf/remove-open-action"
+            ]
+          },
+          "pdf/pdfcontenteditor-image-operations",
+          "pdf/pdfcontenteditor-multimedia",
+          {
+            label: "Stamps Management",
+            doc: "pdf/pdfcontenteditor-stamps-management",
+            items: [
+              "pdf/add-rubber-stamp",
+              "pdf/list-stamps"
+            ]
+          },
+          {
+            label: "Text Operations",
+            doc: "pdf/pdfcontenteditor-text-operations",
+            items: [
+              "pdf/replace-text-simple",
+              "pdf/replace-text-with-state"
+            ]
+          },
+          {
+            label: "Viewer Preferences",
+            doc: "pdf/pdfcontenteditor-viewer-preferences",
+            items: [
+              "pdf/get-viewer-preferences",
+              "pdf/change-viewer-preferences"
+            ]
+          }
+        ]
+      },
+      {
+        label: "PdfAnnotationEditor Class",
+        doc: "pdf/pdfannotationeditor-class",
+        items: [
+          {
+            label: "Add, Delete and Get Annotation",
+            doc: "pdf/pdfannotationeditor-class/add-delete-and-get-annotation",
+            items: [
+              "pdf/pdfannotationeditor-class/text-based-annotations",
+              "pdf/pdfannotationeditor-class/markup-annotations",
+              "pdf/pdfannotationeditor-class/interactive-annotations",
+              "pdf/pdfannotationeditor-class/shape-annotations",
+              "pdf/pdfannotationeditor-class/security-annotations",
+              "pdf/pdfannotationeditor-class/watermark-annotations"
+            ]
+          },
+          "pdf/pdfannotationeditor-class/import-export-annotations"
+        ]
+      },
+      {
+        label: "PdfFileSignature Class",
+        doc: "pdf/pdffilesignature-class",
+        items: [
+          "pdf/pdf-signing",
+          "pdf/pdf-certification",
+          "pdf/signature-extraction",
+          "pdf/signature-information",
+          "pdf/signature-integrity-checks",
+          "pdf/signature-management",
+          "pdf/signature-verification",
+          "pdf/usage-rights-management"
+        ]
+      },
+      {
+        label: "PdfFileInfo Class",
+        doc: "pdf/pdffileinfo-class",
+        items: [
+          {
+            label: "Document Properties",
+            doc: "pdf/document-properties",
+            items: [
+              "pdf/get-document-privileges",
+              "pdf/get-pdf-version"
+            ]
+          },
+          {
+            label: "Page Information",
+            doc: "pdf/page-information",
+            items: [
+              "pdf/get-page-info",
+              "pdf/get-page-offset"
+            ]
+          },
+          {
+            label: "PDF Metadata",
+            doc: "pdf/pdf-metadata",
+            items: [
+              "pdf/clear-pdf-metadata",
+              "pdf/get-pdf-metadata",
+              "pdf/save-metadata-with-xmp",
+              "pdf/set-pdf-metadata"
+            ]
+          }
+        ]
+      },
+      {
+        label: "PdfFileSecurity Class",
+        doc: "pdf/pdffilesecurity-class",
+        items: [
+          "pdf/change-password",
+          "pdf/decrypt-pdf-file",
+          "pdf/encrypt-pdf-file",
+          "pdf/set-privileges"
+        ]
+      },
+      "pdf/pdfviewer-class",
+      {
+        label: "Form Class",
+        doc: "pdf/form-class",
+        items: [
+          {
+            label: "Exporting Form Data",
+            doc: "pdf/exporting-form-data",
+            items: [
+              "pdf/export-to-fdf",
+              "pdf/export-to-xfdf",
+              "pdf/export-to-xml"
+            ]
+          },
+          {
+            label: "Importing Form Data",
+            doc: "pdf/importing-form-data",
+            items: [
+              "pdf/import-fdf-data",
+              "pdf/import-xfdf-data",
+              "pdf/import-xml-data"
+            ]
+          },
+          {
+            label: "Filling Form Fields",
+            doc: "pdf/filling-form-fields",
+            items: [
+              "pdf/fill-text-fields",
+              "pdf/fill-check-box-fields",
+              "pdf/fill-radio-button-fields",
+              "pdf/fill-list-box",
+              "pdf/fill-barcode-fields",
+              "pdf/fill-fields-by-name-and-value"
+            ]
+          },
+          "pdf/button-fields-and-images",
+          {
+            label: "Managing Form Fields",
+            doc: "pdf/managing-form-fields",
+            items: [
+              "pdf/flatten-all-fields",
+              "pdf/rename-form-fields"
+            ]
+          },
+          "pdf/reading-form-values"
+        ]
+      },
+      {
+        label: "FormEditor Class",
+        doc: "pdf/formeditor-class",
+        items: [
+          {
+            label: "Creating Form Fields",
+            doc: "pdf/creating-form-field",
+            items: [
+              "pdf/create-textbox-field",
+              "pdf/create-checkbox-field",
+              "pdf/create-combobox-field",
+              "pdf/create-listbox-field",
+              "pdf/create-radiobutton-field",
+              "pdf/create-submit-button"
+            ]
+          },
+          {
+            label: "Modifying Form Fields",
+            doc: "pdf/modifying-form-fields",
+            items: [
+              "pdf/add-list-item",
+              "pdf/del-list-item",
+              "pdf/move-field",
+              "pdf/remove-field",
+              "pdf/rename-field",
+              "pdf/single-to-multiple",
+              "pdf/copy-inner-field",
+              "pdf/copy-outer-field"
+            ]
+          },
+          {
+            label: "Customizing Field Appearance",
+            doc: "pdf/customizing-field-appearance",
+            items: [
+              "pdf/decorate-field",
+              "pdf/set-field-alignment",
+              "pdf/set-field-alignment-vertical",
+              "pdf/set-field-appearance",
+              "pdf/set-field-limit",
+              "pdf/set-field-comb-number"
+            ]
+          },
+          {
+            label: "Adding Scripts and Submit Actions",
+            doc: "pdf/adding-scripts-and-submit-actions",
+            items: [
+              "pdf/set-field-script",
+              "pdf/set-submit-url",
+              "pdf/set-submit-flag",
+              "pdf/remove-field-action"
+            ]
+          }
+        ]
+      },
+      "pdf/stamp-class",
+      {
+        label: "PdfFileStamp Class",
+        doc: "pdf/pdffilestamp-class",
+        items: [
+          "pdf/add-footer",
+          "pdf/add-header",
+          "pdf/page-number",
+          "pdf/add-stamp"
+        ]
+      }
+    ]
   }
 ]});
