@@ -1,0 +1,280 @@
+---
+title: "Working with OneNote Document"
+sidebar_label: "Working with OneNote Document"
+sidebar_key: "java-note-working-with-onenote-document"
+sidebar_position: 20
+description: "OneNote Java API can be used to parse Microsoft Office OneNote documents to extract separate document elements such as pages, images, rich text, outline, title, table, attached files, and others. Another possible task is to find all text and get a total count of nodes etc."
+product: "note"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-note/Aspose.Note-Documentation"
+source_path: "java/developer-guide/working-with-onenote-document/_index.md"
+source_commit: "e365e26f80d46e320efc02fd104ebe2b73424708"
+source_sha256: "11a268189d71c56f86fb0cf54a7bfa4e7662afd0aec69b835ea04825f29ef464"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/note/java/working-with-onenote-document/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-note/Aspose.Note-Documentation/e365e26f80d46e320efc02fd104ebe2b73424708/java/developer-guide/working-with-onenote-document/_index.md"
+source_snapshot_sha256: "5fd8797eea1dfdfadb57cb4073147d1301dec8c5de86a213c274f2213f59f0fc"
+---
+
+:::info
+Aspose.Note for Java is included in Conholdate.Total for Java.
+:::
+
+
+import "./_remote-markdown.css";
+
+## **Extract OneNote Content using DocumentVisitor**
+
+:::info
+Aspose.Note can be used to parse Microsoft Office OneNote documents to extract separate document elements such as pages, images, rich text, outline, title, table, attached files, and others. Another possible task is to find all text and get a total count of nodes etc.
+:::
+
+Use the <a href="https://reference.aspose.com/note/java/com.aspose.note/DocumentVisitor" target="_blank" rel="nofollow noopener noreferrer">DocumentVisitor</a> class to implement this usage scenario. This class corresponds to the well-known Visitor design pattern. With the DocumentVisitor, you can define and execute custom operations that require enumeration over the document tree.
+
+DocumentVisitor provides a set of VisitXXX methods that are invoked when a particular document element (node) is encountered. For example, <a href="https://reference.aspose.com/note/java/com.aspose.note/DocumentVisitor#visitRichTextStart-com.aspose.note.RichText-" target="_blank" rel="nofollow noopener noreferrer">DocumentVisitor.VisitRichTextStart</a> is called when the text item starts and <a href="https://reference.aspose.com/note/java/com.aspose.note/DocumentVisitor#visitImageEnd-com.aspose.note.Image-" target="_blank" rel="nofollow noopener noreferrer">DocumentVisitor.VisitImageEnd</a> is called when the visitor has visited all the children nodes. Each DocumentVisitor.VisitXXX method accepts the corresponding object that it encounters so you can use it as needed.
+
+These are the steps you should follow to programmatically determine and extract various parts of a document:
+
+1. Create a class derived from DocumentVisitor.
+2. Override and provide implementations for some or all of the DocumentVisitor.VisitXXX methods to perform custom operations.
+3. Call \[Node.Accept]<a href="https://reference.aspose.com/note/java/com.aspose.note/node#accept-com.aspose.note.DocumentVisitor" target="_blank" rel="nofollow noopener noreferrer">https://reference.aspose.com/note/java/com.aspose.note/node#accept-com.aspose.note.DocumentVisitor</a>) on the node from where you want to start the enumeration. For example, if you want to enumerate the whole document, use <a href="https://reference.aspose.com/note/java/com.aspose.note/Document#accept-com.aspose.note.DocumentVisitor-" target="_blank" rel="nofollow noopener noreferrer">Document.Accept</a>.
+
+DocumentVisitor provides default implementations for all of the DocumentVisitor.VisitXXX methods. This makes it easier to create new document visitors as only the methods required for the particular visitor need to be overridden. It is not necessary to override all of the visitor methods.
+
+This example shows how to use the Visitor pattern to add new operations to the Aspose.Note object model. In this case, we create a simple document converted into a text format.
+
+```java
+public class ExtractOneNoteContentUsingDocumentvisitor extends DocumentVisitor {
+
+	final private StringBuilder mBuilder;
+	final private boolean mIsSkipText;
+	private int nodecount;
+
+	public ExtractOneNoteContentUsingDocumentvisitor() {
+		nodecount = 0;
+		mIsSkipText = false;
+		mBuilder = new StringBuilder();
+	}
+
+	// Gets the plain text of the document that was accumulated by the visitor.
+	public String GetText() {
+		return mBuilder.toString();
+	}
+
+	// Adds text to the current output. Honors the enabled/disabled output flag.
+	private void AppendText(String text) {
+		if (!mIsSkipText)
+			mBuilder.append(text);
+	}
+
+	// Called when a RichText node is encountered in the document.
+	public /* override */ void VisitRichTextStart(RichText run) {
+		++nodecount;
+		AppendText(run.getText());
+	}
+
+	// Called when a Document node is encountered in the document.
+	public /* override */ void VisitDocumentStart(Document document) {
+		++nodecount;
+	}
+
+	// Called when a Page node is encountered in the document.
+	public /* override */ void VisitPageStart(Page page) {
+		++nodecount;
+	}
+
+	// Called when a Title node is encountered in the document.
+	public /* override */ void VisitTitleStart(Title title) {
+		++nodecount;
+	}
+
+	// Called when a Image node is encountered in the document.
+	public /* override */ void VisitImageStart(Image image) {
+		++nodecount;
+	}
+
+	// Called when a OutlineGroup node is encountered in the document.
+	public /* override */ void VisitOutlineGroupStart(OutlineGroup outlineGroup) {
+		++nodecount;
+	}
+
+	// Called when a Outline node is encountered in the document.
+	public void VisitOutlineStart(Outline outline) {
+		++nodecount;
+	}
+
+	// Called when a OutlineElement node is encountered in the document.
+	public void VisitOutlineElementStart(OutlineElement outlineElement) {
+		++nodecount;
+	}
+
+	// Gets the total count of nodes by the Visitor
+	public int NodeCount() {
+		return this.nodecount;
+	}
+
+	public static void main(String[] args) throws IOException {
+		// Open the document we want to convert.
+
+		String dataDir = Utils.getSharedDataDir(ExtractOneNoteContentUsingDocumentvisitor.class) + "load/";
+
+		Document doc = new Document(dataDir + "Sample1.one", new LoadOptions());
+
+		// Create an object that inherits from the DocumentVisitor class.
+		ExtractOneNoteContentUsingDocumentvisitor myConverter = new ExtractOneNoteContentUsingDocumentvisitor();
+
+		// This is the well known Visitor pattern. Get the model to accept a
+		// visitor.
+		// The model will iterate through itself by calling the corresponding
+		// methods
+		// on the visitor object (this is called visiting).
+		//
+		// Note that every node in the object model has the Accept method so the
+		// visiting
+		// can be executed not only for the whole document, but for any node in
+		// the document.
+		doc.accept(myConverter);
+
+		// Once the visiting is complete, we can retrieve the result of the
+		// operation,
+		// that in this example, has accumulated in the visitor.
+		System.out.println(myConverter.GetText());
+		System.out.println(myConverter.NodeCount());
+	}
+}
+```
+
+## **Aspose.Note Document Object Model**
+
+### **Node Classes**
+
+When Aspose.Note reads a OneNote document into memory, objects of different types are created to represent various document elements. Every RichText of text, title, table, and even the OneNote itself is a node. Aspose.Note defines a class for every type of document node.
+The following illustration is a UML class diagram that shows inheritance between node classes of the Aspose.Note Document Object Model (DOM). The names of abstract classes are Node and CompositeNode. Please note that the Aspose.Note DOM also contains non-node classes such as <a href="https://reference.aspose.com/note/java/com.aspose.note/ParagraphStyle" target="_blank" rel="nofollow noopener noreferrer">ParagraphStyle</a>, <a href="https://reference.aspose.com/note/java/com.aspose.note/Margins" target="_blank" rel="nofollow noopener noreferrer">Margins</a>, <a href="https://reference.aspose.com/note/java/com.aspose.note/NumberList" target="_blank" rel="nofollow noopener noreferrer">NumberList</a>**,** etc that do not participate in the inheritance and they are not shown on this diagram.
+
+![todo:image_alt_text](/java/note/images/1d6840ba387530da-working-with-onenote-document_1.png)
+
+The following table lists Aspose.Note node classes and their short descriptions.
+
+<div className="docs-owner-markdown-table">
+
+| **Aspose.Note Class** | **Category** | **Description** |
+| :-------------------------------------------------------------------------------------- | :----------- | :-------------------------------------------------------------------------------------------------------- |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/Document" target="_blank" rel="nofollow noopener noreferrer">Document</a> | Document | A document object that, as the root of the document tree, provides access to the entire OneNote document. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/Title" target="_blank" rel="nofollow noopener noreferrer">Title</a> | Title | A page title of OneNote document. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/Page" target="_blank" rel="nofollow noopener noreferrer">Page</a> | Page | A page of OneNote document. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/AttachedFile" target="_blank" rel="nofollow noopener noreferrer">AttachedFile</a> | File | Represents an attached file within the OneNote document. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/Image" target="_blank" rel="nofollow noopener noreferrer">Image</a> | Image | Represents an image file within the OneNote document. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/OutlineGroup" target="_blank" rel="nofollow noopener noreferrer">OutlineGroup</a> | Outline | Represents a group of outlines. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/OutlineElement" target="_blank" rel="nofollow noopener noreferrer">OutlineElement</a> | Outline | Represents an outline element. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/Outline" target="_blank" rel="nofollow noopener noreferrer">Outline</a> | Outline | Represents an outline. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/Table" target="_blank" rel="nofollow noopener noreferrer">Table</a> | Tables | A table in a OneNote document. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/TableCell" target="_blank" rel="nofollow noopener noreferrer">TableCell</a> | Tables | A cell of a table row. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/TableRow" target="_blank" rel="nofollow noopener noreferrer">TableRow</a> | Tables | A row of a table. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/RichText" target="_blank" rel="nofollow noopener noreferrer">RichText</a> | Text | A RichText of text with consistent formatting. |
+
+</div>
+
+:::info
+The following table lists Aspose.Note base node classes that help to form the class hierarchy.
+:::
+
+<div className="docs-owner-markdown-table">
+
+| **Class** | **Description** |
+| :---------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/Node" target="_blank" rel="nofollow noopener noreferrer">Node</a> | Abstract base class for all nodes of a OneNote document. Provides basic functionality of a child node. |
+| <a href="https://reference.aspose.com/note/java/com.aspose.note/CompositeNodeBase" target="_blank" rel="nofollow noopener noreferrer">CompositeNode</a> | Base class for nodes that can contain other nodes. Provides operations to access, insert, remove and select child nodes. |
+
+</div>
+
+#### **Distinguish Nodes by NodeType**
+
+Although the class of the node is sufficient enough to distinguish different nodes from each other, Aspose.Note provides the NodeType enumeration to simplify some API tasks such as selecting nodes of a specific type. The type of each node can be obtained using the <a href="https://reference.aspose.com/note/java/com.aspose.note/NodeType" target="_blank" rel="nofollow noopener noreferrer">NodeType </a>enumeration. This returns a **NodeType** enumeration value. For example, a RichText node (represented by the **RichText** class) returns <a href="https://reference.aspose.com/note/java/com.aspose.note/RichText" target="_blank" rel="nofollow noopener noreferrer">NodeType.RichText</a>, a table node (represented by the **Table** class) returns <a href="https://reference.aspose.com/note/java/com.aspose.note/NodeType" target="_blank" rel="nofollow noopener noreferrer">NodeType.Table</a>, and so on.
+
+## **Create an Empty OneNote Document with a Page Title**
+
+Aspose.Note for Java supports generating OneNote documents from scratch.
+
+Use this code snippet to create from scratch a new document with a title.
+
+This example works as follows:
+
+1. Create an object of the Document class.
+2. Initialize Page class object by passing the Document class object.
+3. Set Page title using Page.setTitle() method.
+4. Call Document class' appendChildLast method and pass the Page class object.
+5. Finally, save it by calling the save method of Document class.
+
+The following code snippet shows you how to create an empty OneNote document with a page title.
+
+```java
+// The path to the documents directory.
+String dataDir = Utils.getSharedDataDir(CreateDocWithPageTitle.class);
+
+// Create an object of the Document class
+Document doc = new Document();
+
+// Initialize Page class object
+Page page = new Page(doc);
+
+// Default style for all text in the document.
+ParagraphStyle textStyle = new ParagraphStyle();
+textStyle.setFontColor(Color.BLACK);
+textStyle.setFontName("Arial");
+textStyle.setFontSize(10);
+
+// Set page title properties
+Title title = new Title(doc);
+
+RichText titleText = new RichText(doc);
+titleText.setText("Title text.");
+titleText.setParagraphStyle(textStyle);
+title.setTitleText(titleText);
+
+RichText titleDate = new RichText(doc);
+Calendar cal = Calendar.getInstance();
+cal.set(2018, 04, 03);
+titleDate.setText(cal.getTime().toString());
+titleDate.setParagraphStyle(textStyle);
+title.setTitleDate(titleDate);
+
+RichText titleTime = new RichText(doc);
+titleTime.setText("12:34");
+titleTime.setParagraphStyle(textStyle);
+title.setTitleText(titleTime);
+
+page.setTitle(title);
+
+// Append Page node in the document
+doc.appendChildLast(page);
+
+dataDir = dataDir + "load//CreateDocWithPageTitle_out.one";
+
+// Save OneNote document
+doc.save(dataDir);
+```
+
+## **Getting File Format Information**
+
+Aspose.Note API supports Microsoft OneNote as well as on OneNote online file formats. The lateral has some limitations such as no support for attachments and images in the document is not available. In order to guide the users about these two different types of documents, the API provides the method to determine the file format of the OneNote document so as to know the limitations until these are fully supported.
+
+This article shows how to retrieve the file format information of the OneNote document using the FileFormat property of the Document class.
+
+```java
+String dataDir = Utils.getSharedDataDir(GetFileFormatInfo.class) + "load/";
+	
+Document document = new Document(dataDir + "Aspose.one");
+switch (document.getFileFormat())
+{
+    case FileFormat.OneNote2010:
+        // Process OneNote 2010
+        break;
+    case FileFormat.OneNoteOnline:
+        // Process OneNote Online
+        break;
+}
+```

@@ -1,0 +1,161 @@
+---
+title: "Working with Attachments"
+sidebar_label: "Working with Attachments"
+sidebar_key: "java-note-working-with-attachments"
+sidebar_position: 90
+description: ""
+product: "note"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-note/Aspose.Note-Documentation"
+source_path: "java/developer-guide/working-with-attachments/_index.md"
+source_commit: "e365e26f80d46e320efc02fd104ebe2b73424708"
+source_sha256: "8176de25fab96218cf55063bfefe8d88776b6365ba493a1b4d27d4ef9cd4f842"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/note/java/working-with-attachments/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-note/Aspose.Note-Documentation/e365e26f80d46e320efc02fd104ebe2b73424708/java/developer-guide/working-with-attachments/_index.md"
+source_snapshot_sha256: "200d0fe9fefe1b32810cdea559b9365d37925e9be04e3181086507abd436cbae"
+---
+
+:::info
+Aspose.Note for Java is included in Conholdate.Total for Java.
+:::
+
+
+## **Retrieve Attached Files from a OneNote Document**
+
+All files attached to a Microsoft OneNote document can be retrieved. These files are stored in AttachedFile nodes. The AttachedFile class represents an attached file.
+
+**A OneNote file displaying attached files**
+
+![todo:image_alt_text](/java/note/images/7ce84c4b3640017c-working-with-attachments_1.png)
+
+To extract all attached files from a OneNote document, follow these steps:
+
+1. Use the <a href="https://reference.aspose.com/note/java/com.aspose.note/Document" target="_blank" rel="nofollow noopener noreferrer">Document</a>.getChildNodes method to select all AttachedFile nodes.
+2. Iterate through the resulting node collections.
+3. Extract image bytes array using the AttachedFile.Bytes property.
+4. Save the attached file bytes to the local space.
+
+This example shows how to extract attached files from a OneNote document and save them to local space.
+
+```java
+String dataDir = Utils.getSharedDataDir(RetrieveAttachment.class) + "text/";
+
+// Load the document into Aspose.Note
+Document doc = new Document(dataDir + "Sample1.one");
+
+// Get list of attachments
+List<AttachedFile> attachments = doc.getChildNodes(AttachedFile.class);
+System.out.println("Total attachments: " + attachments.size());
+
+for (AttachedFile a : attachments) {
+	// Load attachment into memory
+	byte[] buffer = a.getBytes();
+	ByteArrayInputStream stream = new ByteArrayInputStream(buffer);
+
+	// Save it to output location
+	String outputFile = "Output_" + a.getFileName();
+	Path outputPath = Utils.getPath(RetrieveAttachment.class, outputFile);
+	Files.copy(stream, outputPath, StandardCopyOption.REPLACE_EXISTING);
+
+	System.out.println("File saved: " + outputPath);
+}
+```
+
+## **Attach a File to the OneNote Document**
+
+To keep a copy of any document or file as part of the OneNote document, developers can attach it to the OneNote page. The AttachedFile class represents an attachment file.
+
+To attach a file to a OneNote document, follow these steps:
+
+1. Use the Document class to generate the OneNote file.
+2. Initialize Page, OutlineElement and Outline classes by passing document object.
+3. Initialize AttachedFile object by passing the document object and file path.
+4. Add an attached file node under the OutlineElement node.
+5. Save a OneNote document.
+
+### **Attach File by Passing its Path**
+
+This example shows how to attach a file to a OneNote document.
+
+```java
+// The path to the documents directory.
+String dataDir = Utils.getSharedDataDir(AttachFileByPath.class) + "attachments\\";
+
+// Create an object of the Document class
+Document doc = new Document();
+
+// Initialize Page class object
+Page page = new Page(doc);
+
+// Initialize Outline class object
+Outline outline = new Outline(doc);
+
+// Initialize OutlineElement class object
+OutlineElement outlineElem = new OutlineElement(doc);
+
+// Initialize AttachedFile class object
+AttachedFile attachedFile = new AttachedFile(doc,  dataDir + "attachment.txt");
+
+// Add attached file
+outlineElem.appendChildLast(attachedFile);
+
+// Add outline element node
+outline.appendChildLast(outlineElem);
+
+// Add outline node
+page.appendChildLast(outline);
+
+// Add page node
+doc.appendChildLast(page);
+dataDir = dataDir + "AttachFileByPath_out.one";
+doc.save(dataDir);
+```
+
+### **Attach File and Set its Icon by Passing Files Path**
+
+This example shows how to attach a file and also set an attach file icon in the OneNote document.
+
+```java
+// The path to the documents directory.
+String dataDir = Utils.getSharedDataDir(AttachFileByPath.class) + "attachments\\";
+
+// Create an object of the Document class
+Document doc = new Document();
+
+// Initialize Page class object
+Page page = new Page(doc);
+
+// Initialize Outline class object
+Outline outline = new Outline(doc);
+
+// Initialize OutlineElement class object
+OutlineElement outlineElem = new OutlineElement(doc);
+
+// Initialize AttachedFile class object and also pass its icon path
+AttachedFile attachedFile = null;
+try {
+    attachedFile = new AttachedFile(doc, dataDir + "attachment.txt", new FileInputStream(dataDir  + "icon.jpg"), ImageFormat.getJpeg());
+} catch (FileNotFoundException e) {
+    e.printStackTrace();
+}
+
+// Add attached file
+outlineElem.appendChildLast(attachedFile);
+
+// Add outline element node
+outline.appendChildLast(outlineElem);
+
+// Add outline node
+page.appendChildLast(outline);
+
+// Add page node
+doc.appendChildLast(page);
+
+dataDir = dataDir + "AttachFileAndSetIcon_out.one";
+doc.save(dataDir);
+```
