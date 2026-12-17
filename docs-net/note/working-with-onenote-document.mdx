@@ -1,0 +1,299 @@
+---
+title: "Working with OneNote Document"
+sidebar_label: "Working with OneNote Document"
+sidebar_key: "net-note-working-with-onenote-document"
+sidebar_position: 20
+description: ""
+product: "note"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-note/Aspose.Note-Documentation"
+source_path: "net/developer-guide/working-with-onenote-document/_index.md"
+source_commit: "e365e26f80d46e320efc02fd104ebe2b73424708"
+source_sha256: "9d2d389250202fcfb4096287c66f741ea8a7424d2e9969833b722dffea191d22"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/note/net/working-with-onenote-document/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-note/Aspose.Note-Documentation/e365e26f80d46e320efc02fd104ebe2b73424708/net/developer-guide/working-with-onenote-document/_index.md"
+source_snapshot_sha256: "01fb850cd5854656dee7583399cc563da78086094a2281135525a05fe2d16b75"
+---
+
+:::info
+Aspose.Note for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+import "./_remote-markdown.css";
+
+## **Extract OneNote Content using DocumentVisitor**
+
+Aspose.Note can be used to parse Microsoft Office OneNote documents to extract separate document elements such as pages, images, rich text, outline, title, table, attached files, and others. Another possible task is to find all text and get a total count of nodes etc.
+
+Use the <a href="https://reference.aspose.com/note/net/aspose.note/documentvisitor" target="_blank" rel="nofollow noopener noreferrer">DocumentVisitor</a> class to implement this usage scenario. This class corresponds to the well-known Visitor design pattern. With DocumentVisitor, you can define and execute custom operations that require enumeration over the document tree.
+
+DocumentVisitor provides a set of VisitXXX methods that are invoked when a particular document element (node) is encountered. For example, <a href="https://reference.aspose.com/note/net/aspose.note/documentvisitor/methods/visitrichtextstart" target="_blank" rel="nofollow noopener noreferrer">DocumentVisitor.VisitRichTextStart</a> is called when the text item starts and <a href="https://reference.aspose.com/note/net/aspose.note/documentvisitor/methods/visitimageend" target="_blank" rel="nofollow noopener noreferrer">DocumentVisitor.VisitImageEnd</a> is called when the visitor has visited all the children nodes. Each DocumentVisitor.VisitXXX method accepts the corresponding object that it encounters so you can use it as needed.
+
+These are the steps you should follow to programmatically determine and extract various parts of a document:
+
+1. Create a class derived from DocumentVisitor.
+2. Override and provide implementations for some or all of the DocumentVisitor.VisitXXX methods to perform custom operations.
+3. Call <a href="https://reference.aspose.com/note/net/aspose.note/node/methods/accept" target="_blank" rel="nofollow noopener noreferrer">Node.Accept</a> on the node from where you want to start the enumeration. For example, if you want to enumerate the whole document, use <a href="https://reference.aspose.com/note/net/aspose.note/document/methods/accept" target="_blank" rel="nofollow noopener noreferrer">Document.Accept</a>.
+
+DocumentVisitor provides default implementations for all of the DocumentVisitor.VisitXXX methods. This makes it easier to create new document visitors as only the methods required for the particular visitor need to be overridden. It is not necessary to override all of the visitor methods.
+
+The following code example demonstrates how to use the Visitor pattern to add new operations to the Aspose.Note object model. In this case, we create a simple document converter into a text format.
+
+```csharp
+public static void Run()
+{            
+    // The path to the documents directory.
+    string dataDir = RunExamples.GetDataDir_LoadingAndSaving();
+
+    // Open the document we want to convert.
+    Document doc = new Document(dataDir + "Aspose.one");
+
+    // Create an object that inherits from the DocumentVisitor class.
+    MyOneNoteToTxtWriter myConverter = new MyOneNoteToTxtWriter();
+
+    // This is the well known Visitor pattern. Get the model to accept a visitor.
+    // The model will iterate through itself by calling the corresponding methods
+    // on the visitor object (this is called visiting).
+    //
+    // Note that every node in the object model has the Accept method so the visiting
+    // can be executed not only for the whole document, but for any node in the document.
+    doc.Accept(myConverter);
+
+    // Once the visiting is complete, we can retrieve the result of the operation,
+    // that in this example, has accumulated in the visitor.
+    Console.WriteLine(myConverter.GetText());
+    Console.WriteLine(myConverter.NodeCount);            
+}
+
+/// <summary>
+/// Simple implementation of saving a document in the plain text format. Implemented as a Visitor.
+/// </summary>
+public class MyOneNoteToTxtWriter : DocumentVisitor
+{
+    public MyOneNoteToTxtWriter()
+    {
+        nodecount = 0;
+        mIsSkipText = false;
+        mBuilder = new StringBuilder();
+    }
+
+    /// <summary>
+    /// Gets the plain text of the document that was accumulated by the visitor.
+    /// </summary>
+    public string GetText()
+    {
+        return mBuilder.ToString();
+    }
+
+    /// <summary>
+    /// Adds text to the current output. Honors the enabled/disabled output flag.
+    /// </summary>
+    private void AppendText(string text)
+    {
+        if (!mIsSkipText)
+            mBuilder.Append(text);
+    }
+
+    /// <summary>
+    /// Called when a RichText node is encountered in the document.
+    /// </summary>
+    public override void VisitRichTextStart(RichText run)
+    {
+        ++nodecount;
+        AppendText(run.Text);
+    }
+
+    /// <summary>
+    /// Called when a Document node is encountered in the document.
+    /// </summary>
+    public override void VisitDocumentStart(Document document)
+    {
+        ++nodecount;
+    }
+
+    /// <summary>
+    /// Called when a Page node is encountered in the document.
+    /// </summary>
+    public override void VisitPageStart(Page page)
+    {
+        ++nodecount;
+    }
+
+    /// <summary>
+    /// Called when a Title node is encountered in the document.
+    /// </summary>
+    public override void VisitTitleStart(Title title)
+    {
+        ++nodecount;
+    }
+
+    /// <summary>
+    /// Called when a Image node is encountered in the document.
+    /// </summary>
+    public override void VisitImageStart(Image image)
+    {
+        ++nodecount;
+    }
+
+    /// <summary>
+    /// Called when a OutlineGroup node is encountered in the document.
+    /// </summary>
+    public override void VisitOutlineGroupStart(OutlineGroup outlineGroup)
+    {
+        ++nodecount;
+    }
+
+    /// <summary>
+    /// Called when a Outline node is encountered in the document.
+    /// </summary>
+    public override void VisitOutlineStart(Outline outline)
+    {
+        ++nodecount;
+    }
+
+    /// <summary>
+    /// Called when a OutlineElement node is encountered in the document.
+    /// </summary>
+    public override void VisitOutlineElementStart(OutlineElement outlineElement)
+    {
+        ++nodecount;
+    }
+
+    /// <summary>
+    /// Gets the total count of nodes by the Visitor
+    /// </summary>
+    public Int32 NodeCount
+    {
+        get { return this.nodecount; }
+    }
+
+    private readonly StringBuilder mBuilder;
+    private bool mIsSkipText;
+    private Int32 nodecount;
+}
+```
+
+## **Aspose.Note Document Object Model**
+
+### **Node Classes**
+
+When Aspose.Note reads a OneNote document into memory, objects of different types are created to represent various document elements. Every RichText of text, title, table, and even the OneNote itself is a node. Aspose.Note defines a class for every type of document node.
+
+The following illustration is a UML class diagram that shows inheritance between node classes of the Aspose.Note Document Object Model (DOM). The names of abstract classes are Node and CompositeNode. Please note that the Aspose.Note DOM also contains non-node classes such as <a href="https://reference.aspose.com/note/net/aspose.note/paragraphstyle" target="_blank" rel="nofollow noopener noreferrer">ParagraphStyle</a>, <a href="https://reference.aspose.com/note/net/aspose.note/margins" target="_blank" rel="nofollow noopener noreferrer">Margins</a>, <a href="https://reference.aspose.com/note/net/aspose.note/numberlist" target="_blank" rel="nofollow noopener noreferrer">NumberList</a>**,** etc that do not participate in the inheritance and they are not shown on this diagram.
+
+:::info
+The following table lists Aspose.Note node classes with short descriptions.
+:::
+
+<div className="docs-owner-markdown-table">
+
+| **Aspose.Note Class** | **Category** | **Description** |
+| :--------------------------------------------------------------------------------------------- | :----------- | :-------------------------------------------------------------------------------------------------------- |
+| <a href="https://reference.aspose.com/note/net/aspose.note/document" target="_blank" rel="nofollow noopener noreferrer">Document</a> | Document | A document object that, as the root of the document tree, provides access to the entire OneNote document. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/title" target="_blank" rel="nofollow noopener noreferrer">Title</a> | Title | A page title of OneNote document. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/page" target="_blank" rel="nofollow noopener noreferrer">Page</a> | Page | A page of OneNote document. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/AttachedFile" target="_blank" rel="nofollow noopener noreferrer">AttachedFile</a> | File | Represents an attached file within the OneNote document. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/image" target="_blank" rel="nofollow noopener noreferrer">Image</a> | Image | Represents an image file within the OneNote document. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/outlinegroup" target="_blank" rel="nofollow noopener noreferrer">OutlineGroup</a> | Outline | Represents a group of outlines. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/outlineelement" target="_blank" rel="nofollow noopener noreferrer">OutlineElement</a> | Outline | Represents an outline element. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/outline" target="_blank" rel="nofollow noopener noreferrer">Outline</a> | Outline | Represents an outline. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/table" target="_blank" rel="nofollow noopener noreferrer">Table</a> | Tables | A table in a OneNote document. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/tablecell" target="_blank" rel="nofollow noopener noreferrer">TableCell</a> | Tables | A cell of a table row. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/tablerow" target="_blank" rel="nofollow noopener noreferrer">TableRow</a> | Tables | A row of a table. |
+| <a href="https://reference.aspose.com/note/net/aspose.note/richtext" target="_blank" rel="nofollow noopener noreferrer">RichText</a> | Text | A RichText of text with consistent formatting. |
+| The following table lists Aspose.Note base node classes that help to form the class hierarchy. |  |  |
+
+</div>
+
+<div className="docs-owner-markdown-table">
+
+| **Class** | **Description** |
+| :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
+| <a href="https://reference.aspose.com/note/net/aspose.note/node" target="_blank" rel="nofollow noopener noreferrer">Node</a> | Abstract base class for all nodes of a OneNote document. Provides basic functionality of a child node. |
+| <a href="https://reference.aspose.com/note/net/aspose.note.compositenode/1" target="_blank" rel="nofollow noopener noreferrer">CompositeNode</a> | Base class for nodes that can contain other nodes. Provides operations to access, insert, remove, and select child nodes. |
+
+</div>
+
+#### **Distinguish Nodes by NodeType**
+
+Although the class of the node is sufficient enough to distinguish different nodes from each other, Aspose.Note provides the NodeType enumeration to simplify some API tasks such as selecting nodes of a specific type. The type of each node can be obtained using the <a href="https://reference.aspose.com/note/net/aspose.note/nodetype" target="_blank" rel="nofollow noopener noreferrer">NodeType </a>enumeration. This returns a **NodeType** enumeration value. For example, a RichText node (represented by the **RichText** class) returns <a href="https://reference.aspose.com/note/net/aspose.note/nodetype" target="_blank" rel="nofollow noopener noreferrer">NodeType.RichText</a>, a table node (represented by the \{\*\*\}Table\{\*\} class) returns <a href="https://reference.aspose.com/note/net/aspose.note/nodetype" target="_blank" rel="nofollow noopener noreferrer">NodeType.Table</a>, and so on.
+
+The following code example demonstrates how to use the NodeType enumeration.
+
+```csharp
+// The path to the documents directory.
+Document doc = new Document();
+
+// Returns NodeType.Document
+NodeType type = doc.NodeType;
+```
+
+## **Create an Empty OneNote Document with a Page Title**
+
+Aspose.Note for .NET supports generating OneNote documents from scratch.
+
+Use the code snippet given below to create a new document with a title.
+
+This example works as follows:
+
+1. Create an object of the <a href="https://reference.aspose.com/note/net/aspose.note/document" target="_blank" rel="nofollow noopener noreferrer">Document</a> class.
+2. Initialize Page class object by passing the Document class object.
+3. Set Page.Title object properties.
+4. Call Document class' AppendChild method and pass Page class object.
+5. Finally, save it by calling the Save method of Document class.
+
+The following code snippet demonstrates how to create an empty OneNote document with a page title
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_LoadingAndSaving();
+
+// Create an object of the Document class
+Document doc = new Aspose.Note.Document();
+// Initialize Page class object
+Aspose.Note.Page page = new Aspose.Note.Page(doc);
+
+// Default style for all text in the document.
+ParagraphStyle textStyle = new ParagraphStyle { FontColor = Color.Black, FontName = "Arial", FontSize = 10 };
+// Set page title properties
+page.Title = new Title(doc)
+{
+    TitleText = new RichText(doc) { Text = "Title text.", ParagraphStyle = textStyle },
+    TitleDate = new RichText(doc) { Text = new DateTime(2011, 11, 11).ToString("D", CultureInfo.InvariantCulture), ParagraphStyle = textStyle },
+    TitleTime = new RichText(doc) { Text = "12:34", ParagraphStyle = textStyle }
+};
+// Append Page node in the document
+doc.AppendChildLast(page);
+
+dataDir = dataDir + "CreateDocWithPageTitle_out.one";
+// Save OneNote document
+doc.Save(dataDir);
+```
+
+## **Getting File Format Information**
+
+Aspose.Note API supports Microsoft OneNote as well as on OneNote online file formats. The lateral has some limitations such as no support for attachments and images in the document is not available. To guide the users about these two different types of documents, the API provides the method to determine the file format of the OneNote document to know the limitations until these are fully supported.
+
+The following code example demonstrates how to retrieve the file format information of the OneNote document using the FileFormat property of the Document class.
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_LoadingAndSaving();
+
+var document = new Aspose.Note.Document(dataDir + "Aspose.one");
+switch (document.FileFormat)
+{
+    case FileFormat.OneNote2010:
+        // Process OneNote 2010
+        break;
+    case FileFormat.OneNoteOnline:
+        // Process OneNote Online
+        break;
+}
+```

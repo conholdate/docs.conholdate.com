@@ -1,0 +1,157 @@
+---
+title: "Working with Attachments"
+sidebar_label: "Working with Attachments"
+sidebar_key: "net-note-working-with-attachments"
+sidebar_position: 100
+description: ""
+product: "note"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-note/Aspose.Note-Documentation"
+source_path: "net/developer-guide/working-with-attachments/_index.md"
+source_commit: "e365e26f80d46e320efc02fd104ebe2b73424708"
+source_sha256: "99afe3438c61fe6e399728cde730f7fc923158534ea06f44cfb89700f03c42d6"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/note/net/working-with-attachments/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-note/Aspose.Note-Documentation/e365e26f80d46e320efc02fd104ebe2b73424708/net/developer-guide/working-with-attachments/_index.md"
+source_snapshot_sha256: "741060a3ffc46cd28d36d50a6901de5a033bcbca46c99ae882cd8ccda6cf8707"
+---
+
+:::info
+Aspose.Note for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+## **Retrieve Attached Files from a OneNote Document**
+
+All files attached to a Microsoft OneNote document can be retrieved. These files are stored in AttachedFile nodes. The AttachedFile class represents an attached file.
+
+To extract all attached files from a OneNote document, follow these steps:
+
+1. Use the <a href="https://reference.aspose.com/note/net/aspose.note/document" target="_blank" rel="nofollow noopener noreferrer">Document</a>.GetChildNodes method to select all AttachedFile nodes.
+2. Iterate through the resulting node collections.
+3. Extract image bytes array using the AttachedFile.Bytes property.
+4. Save the attached file bytes to the local space.
+
+The following code example demonstrates how to extract attached files from a OneNote document and save them to local space.
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_Attachments();
+
+// Load the document into Aspose.Note.
+Document oneFile = new Document( dataDir + "Sample1.one");
+
+// Get a list of attached file nodes
+IList<AttachedFile> nodes = oneFile.GetChildNodes<AttachedFile>();
+
+// Iterate through all nodes
+foreach (AttachedFile file in nodes)
+{
+    // Load attached file to a stream object
+    using (Stream outputStream = new MemoryStream(file.Bytes))
+    {
+        // Create a local file
+        using (Stream fileStream = System.IO.File.OpenWrite(String.Format(dataDir + file.FileName)))
+        {
+            // Copy file stream
+            CopyStream(outputStream, fileStream);
+        }
+    }
+}
+```
+
+```csharp
+private static void CopyStream(Stream input, Stream output)
+{
+    try
+    {
+        byte[] buffer = new byte[8 * 1024];
+        int len;
+        while ((len = input.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            output.Write(buffer, 0, len);
+        }
+    }
+    catch (Exception ex)
+    {
+        throw new Exception(ex.Message);
+    }
+}
+```
+
+## **Attach a File to the OneNote Document**
+
+To keep a copy of any document or file as part of the OneNote document, developers can attach it to the OneNote page. The <a href="https://reference.aspose.com/note/net/aspose.note/attachedfile" target="_blank" rel="nofollow noopener noreferrer">AttachedFile</a> class represents an attachment file.
+
+To attach a file to a OneNote document, follow these steps:
+
+1. Use the <a href="https://reference.aspose.com/note/net/aspose.note/document" target="_blank" rel="nofollow noopener noreferrer">Document</a> class to generate the OneNote file.
+2. Initialize <a href="https://reference.aspose.com/note/net/aspose.note/page" target="_blank" rel="nofollow noopener noreferrer">Page</a>, <a href="https://reference.aspose.com/note/net/aspose.note/outlineelement" target="_blank" rel="nofollow noopener noreferrer">OutlineElement</a> and <a href="https://reference.aspose.com/note/net/aspose.note/outline" target="_blank" rel="nofollow noopener noreferrer">Outline</a> classes by passing document object.
+3. Initialize <a href="https://reference.aspose.com/note/net/aspose.note/attachedfile" target="_blank" rel="nofollow noopener noreferrer">AttachedFile</a> object by passing the document object and file path.
+4. Add attached file node under the OutlineElement node.
+5. Save a OneNote document.
+
+### **Attach File by Passing its Path**
+
+The following code example demonstrates how to attach a file to a OneNote document.
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_Attachments();
+
+// Create an object of the Document class
+Document doc = new Document();
+// Initialize Page class object
+Aspose.Note.Page page = new Aspose.Note.Page(doc);
+// Initialize Outline class object
+Outline outline = new Outline(doc);
+// Initialize OutlineElement class object
+OutlineElement outlineElem = new OutlineElement(doc);
+// Initialize AttachedFile class object
+AttachedFile attachedFile = new AttachedFile(doc,  dataDir + "attachment.txt");
+// Add attached file
+outlineElem.AppendChildLast(attachedFile);
+// Add outline element node
+outline.AppendChildLast(outlineElem);
+// Add outline node
+page.AppendChildLast(outline);
+// Add page node
+doc.AppendChildLast(page);
+dataDir = dataDir + "AttachFileByPath_out.one";
+doc.Save(dataDir);
+```
+
+### **Attach File and Set its Icon by Passing Files Path**
+
+The following code example demonstrates how to attach a file and also set attach file icon in the OneNote document.
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_Attachments();
+
+// Create an object of the Document class
+Document doc = new Document();
+// Initialize Page class object
+Aspose.Note.Page page = new Aspose.Note.Page(doc);
+// Initialize Outline class object
+Outline outline = new Outline(doc);
+// Initialize OutlineElement class object
+OutlineElement outlineElem = new OutlineElement(doc);
+// Initialize AttachedFile class object and also pass its icon path
+AttachedFile attachedFile = new AttachedFile(doc, dataDir + "attachment.txt", File.OpenRead(dataDir  + "icon.jpg"), ImageFormat.Jpeg);
+// Add attached file
+outlineElem.AppendChildLast(attachedFile);
+// Add outline element node
+outline.AppendChildLast(outlineElem);
+// Add outline node
+page.AppendChildLast(outline);
+// Add page node
+doc.AppendChildLast(page);
+
+dataDir = dataDir + "AttachFileAndSetIcon_out.one";
+doc.Save(dataDir);
+```

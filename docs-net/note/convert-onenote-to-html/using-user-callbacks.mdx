@@ -1,0 +1,134 @@
+---
+title: "Convert OneNote to Html using user saving callbacks"
+sidebar_label: "Convert OneNote to Html using user saving callbacks"
+sidebar_key: "net-note-convert-onenote-to-html-using-user-callbacks"
+sidebar_position: 20
+description: ""
+product: "note"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-note/Aspose.Note-Documentation"
+source_path: "net/developer-guide/loading-saving-and-converting/convert-onenote-to-html/using-user-callbacks/_index.md"
+source_commit: "e365e26f80d46e320efc02fd104ebe2b73424708"
+source_sha256: "f4ab82f898f3198e6227c8c1719b8504bf41398a17c27c0f6828832ff54cdd5e"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/note/net/convert-onenote-to-html/using-user-callbacks/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-note/Aspose.Note-Documentation/e365e26f80d46e320efc02fd104ebe2b73424708/net/developer-guide/loading-saving-and-converting/convert-onenote-to-html/using-user-callbacks/_index.md"
+source_snapshot_sha256: "86f7131b1e296905c8cad50a64acebd97072ba64d4696bf5bfba9b5733b331cb"
+---
+
+:::info
+Aspose.Note for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+Time to time it is useful to have full control over storing all Html generated content.
+For this reason Aspose.Note have an option to provide user-defined callbacks for saving of pages(<a href="https://reference.aspose.com/note/net/aspose.note.saving.html/pagesavingargs" target="_blank" rel="nofollow noopener noreferrer">PageSavingArgs</a>), style sheets(<a href="https://reference.aspose.com/note/net/aspose.note.saving.html/csssavingargs" target="_blank" rel="nofollow noopener noreferrer">CssSavingArgs</a>), images(<a href="https://reference.aspose.com/note/net/aspose.note.saving.html/imagesavingargs" target="_blank" rel="nofollow noopener noreferrer">ImageSavingArgs</a>) and fonts(<a href="https://reference.aspose.com/note/net/aspose.note.saving.html/fontsavingargs" target="_blank" rel="nofollow noopener noreferrer">FontSavingArgs</a>).
+
+## **Save OneNote to Html using user saving callbacks**
+
+The following code example demonstrates how to convert OneNote to Html with storing all resources(css/fonts/images) by using user-defined callbacks.
+
+The code below creates 'documentFolder' folder containing document.html, 'css' folder with 'style.css' file, 'images' folder with images and 'fonts' folder with fonts.
+'style.css' file will contain at the end the following string "/\* This line is appended to stream manually by user \*/"
+
+```text
+    class UserSavingCallbacks : ICssSavingCallback, IFontSavingCallback, IImageSavingCallback
+    {
+        public string RootFolder { get; set; }
+
+        public bool KeepCssStreamOpened { get; set; }
+
+        public string CssFolder { get; set; }
+
+        public Stream CssStream { get; private set; }
+
+        public string FontsFolder { get; set; }
+
+        public string ImagesFolder { get; set; }
+
+        public void FontSaving(FontSavingArgs args)
+        {
+            string uri;
+            Stream stream;
+            this.CreateResourceInFolder(this.FontsFolder, args.FileName, out uri, out stream);
+            args.Stream = stream;
+            args.Uri = Path.Combine("..", uri).Replace("\\", "\\\\");
+        }
+
+        public void CssSaving(CssSavingArgs args)
+        {
+            string uri;
+            Stream stream;
+            this.CreateResourceInFolder(this.CssFolder, args.FileName, out uri, out stream);
+            args.Stream = this.CssStream = stream;
+            args.KeepStreamOpen = this.KeepCssStreamOpened;
+            args.Uri = uri;
+        }
+
+        public void ImageSaving(ImageSavingArgs args)
+        {
+            string uri;
+            Stream stream;
+            this.CreateResourceInFolder(this.ImagesFolder, args.FileName, out uri, out stream);
+            args.Stream = stream;
+            args.Uri = uri;
+        }
+
+        private void CreateResourceInFolder(string folder, string filename, out string uri, out Stream stream)
+        {
+            var relativePath = folder;
+            var fullPath = Path.Combine(this.RootFolder, relativePath);
+            if (!Directory.Exists(fullPath))
+            {
+                Directory.CreateDirectory(fullPath);
+            }
+
+            stream = File.Create(Path.Combine(fullPath, filename));
+            uri = Path.Combine(relativePath, filename);
+        }
+    }
+    
+        public static void SaveAsHTMLToMemoryStreamWithCallBacksToSaveResources()
+        {
+            // This code creates documentFolder containing document.html, css folder with style.css file, images folder with images and fonts folder with fonts.
+            // style.css file will contains at the end the following string "/* This line is appended to stream manually by user */"
+            var savingCallbacks = new UserSavingCallbacks()
+                                  {
+                                      RootFolder = "documentFolder",
+                                      CssFolder = "css",
+                                      KeepCssStreamOpened = true,
+                                      ImagesFolder = "images",
+                                      FontsFolder = "fonts"
+                                  };
+            var options = new HtmlSaveOptions
+                          {
+                              FontFaceTypes = FontFaceType.Ttf,
+                              CssSavingCallback = savingCallbacks,
+                              FontSavingCallback = savingCallbacks,
+                              ImageSavingCallback = savingCallbacks
+                          };
+
+            if (!Directory.Exists(savingCallbacks.RootFolder))
+            {
+                Directory.CreateDirectory(savingCallbacks.RootFolder);
+            }
+
+            string dataDir = RunExamples.GetDataDir_LoadingAndSaving();
+            var document = new Document(Path.Combine(dataDir, "Aspose.one"));
+
+            using (var stream = File.Create(Path.Combine(savingCallbacks.RootFolder, "document.html")))
+            {
+                document.Save(stream, options);
+            }
+
+            using (var writer = new StreamWriter(savingCallbacks.CssStream))
+            {
+                writer.WriteLine();
+                writer.WriteLine("/* This line is appended to stream manually by user */");
+            }
+        }
+```

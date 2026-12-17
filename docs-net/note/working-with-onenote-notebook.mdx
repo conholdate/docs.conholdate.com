@@ -1,0 +1,402 @@
+---
+title: "Create or Work with OneNote Notebook in C# API"
+sidebar_label: "Create or Work with OneNote Notebook in C# API"
+sidebar_key: "net-note-working-with-onenote-notebook"
+sidebar_position: 50
+description: "OneNote NoteBook C# API lets you create or save NoteBook to Stream, load NoteBook from file, export NoteBook to Image with Options and export NoteBook to PDF"
+product: "note"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-note/Aspose.Note-Documentation"
+source_path: "net/developer-guide/working-with-onenote-notebook/_index.md"
+source_commit: "e365e26f80d46e320efc02fd104ebe2b73424708"
+source_sha256: "4f70937a5e4c16cd2b26e9595263b09d187efb4c9abb281dde3f829b66e8343d"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/note/net/working-with-onenote-notebook/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-note/Aspose.Note-Documentation/e365e26f80d46e320efc02fd104ebe2b73424708/net/developer-guide/working-with-onenote-notebook/_index.md"
+source_snapshot_sha256: "d701ecb44097c926549de12d7c2707b927187b77c58ce9f20760b9451c5220ad"
+---
+
+:::info
+Aspose.Note for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+## **Creating and Saving a Notebook**
+
+The Notebook class exposed by the API lets you create a notebook from scratch and save it as OneNote Notebook (.onetoc2). OneNote notebook can be created using the default constructor of Notebook class. This article shows creating and saving a Notebook document.
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+            
+var notebook = new Notebook();
+
+dataDir = dataDir + "test_out.onetoc2";
+
+// Save the Notebook
+notebook.Save(dataDir);
+```
+
+### **Saving Notebook to Stream**
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+var notebook = new Notebook();
+
+MemoryStream stream = new MemoryStream();
+notebook.Save(stream);
+if (notebook.Count > 0)
+{
+    var childDocument0 = notebook[0] as Document;
+
+    MemoryStream childStream = new MemoryStream();
+    childDocument0.Save(childStream);
+
+    var childDocument1 = notebook[1] as Document;
+    childDocument0.Save(dataDir + "SaveNotebookToStream_out.one");
+}
+```
+
+### **Support of Password Protected Documents Writing as Part of .onetoc2 Notebook**
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+var notebook = new Notebook(dataDir + "notebook2.onetoc2", new NotebookLoadOptions() { DeferredLoading = false });
+
+notebook.Save(dataDir + "notebook_out.onetoc2", new NotebookOneSaveOptions() { DeferredSaving = true });
+
+if (notebook.Count > 0)
+{
+    var childDocument0 = notebook[0] as Document;
+
+    childDocument0.Save(dataDir + "Not Locked_out.one");
+
+    var childDocument1 = notebook[1] as Document;
+
+    childDocument1.Save(dataDir + "Locked Pass1_out.one", new OneSaveOptions() { DocumentPassword = "pass" });
+
+    var childDocument2 = notebook[2] as Document;
+
+    childDocument2.Save(dataDir + "Locked Pass2_out.one", new OneSaveOptions() { DocumentPassword = "pass2" });
+}
+```
+
+## **Reading Notebook File**
+
+The .onetoc2 file format represents the saved table of contents for the OneNote document. The Notebook class can be used to read this type of Microsoft .one file format and parse it further. The following code sample shows the usage of this class for use.
+
+### **Loading Notebook File**
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_LoadingAndSaving();
+string fileName = "Open Notebook.onetoc2";
+if (fileName != "")
+{
+    try
+    {
+        var notebook = new Notebook(dataDir + fileName);
+        foreach (var notebookChildNode in notebook)
+        {
+            Console.WriteLine(notebookChildNode.DisplayName);
+            if (notebookChildNode is Document)
+            {
+                // Do something with child document
+            }
+            else if (notebookChildNode is Notebook)
+            {
+                // Do something with child notebook
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex.Message);
+    }
+}
+else
+{
+    Console.WriteLine("\nPlease enter valid file name.");
+}
+```
+
+### **Loading Notebook from Stream**
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+FileStream stream = new FileStream(dataDir + "Notizbuch öffnen.onetoc2", FileMode.Open);
+var notebook = new Notebook(stream);
+
+FileStream childStream = new FileStream(dataDir + "Aspose.one", FileMode.Open);
+notebook.LoadChildDocument(childStream);
+           
+notebook.LoadChildDocument(dataDir + "Sample1.one");
+```
+
+### **Loading Notebook File with LoadOptions**
+
+By default, notebook's child documents are loaded "lazily", i.e. their loading is postponed until direct access to a specific child. An alternative approach is to load all children at once. The last can be achieved by passing to the Notebook constructor NotebookLoadOptions with InstantLoading flag set to true. Following code snippets demonstrate both approaches.
+
+#### **Loading Notebook with Lazy Loading Option**
+
+```csharp
+string inputFile = "Notizbuch öffnen.onetoc2";
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+// By default children loading is "lazy".
+Notebook notebook = new Notebook(dataDir + inputFile);
+
+foreach (INotebookChildNode notebookChildNode in notebook) {
+ // Actual loading of the child document happens only here.
+ if (notebookChildNode is Document) {
+  // Do something with child document
+ }
+}
+```
+
+#### **Loading Notebook Instantly**
+
+```csharp
+// By default children loading is "lazy".
+// Therefore for instant loading has took place,
+// it is necessary to set the NotebookLoadOptions.InstantLoading flag.
+NotebookLoadOptions loadOptions = new NotebookLoadOptions();
+loadOptions.InstantLoading = true;
+String inputFile = "Notizbuch öffnen.onetoc2";
+String dataDir = RunExamples.GetDataDir_NoteBook();
+Notebook notebook = new Notebook(dataDir + inputFile, loadOptions);
+
+// All child documents are already loaded.
+foreach (INotebookChildNode notebookChildNode in notebook) {
+ if (notebookChildNode is Document) {
+  // Do something with child document
+ }
+}
+```
+
+#### **Loading Password Protected Documents as a part of .onetoc2 Notebook**
+
+A Notebook having password protected .One documents can be loaded with the help of LoadOptions class of the API specifying the password.
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+var notebook = new Notebook(dataDir + "test.onetoc2", new NotebookLoadOptions() { DeferredLoading = true });
+
+notebook.LoadChildDocument(dataDir + "Aspose.one");  
+notebook.LoadChildDocument(dataDir + "Locked Pass1.one", new LoadOptions() { DocumentPassword = "pass" });
+notebook.LoadChildDocument(dataDir + "Locked Pass2.one", new LoadOptions() { DocumentPassword = "pass2" });
+```
+
+## **Adding a Child Node to OneNote Notebook**
+
+Aspose.Note API lets you add/append a child node at first or last to a OneNote Notebook. The AppendChildLast or AppendChildFirst methods exposed by the Notebook class allows you to achieve this.
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+// Load a OneNote Notebook
+var notebook = new Notebook(dataDir + "Notizbuch �ffnen.onetoc2");
+
+// Append a new child to the Notebook
+notebook.AppendChild(new Document(dataDir + "Neuer Abschnitt 1.one"));
+
+dataDir = dataDir + "AddChildNode_out.onetoc2";
+
+// Save the Notebook
+notebook.Save(dataDir);
+```
+
+## **Remove a Child Node From OneNote Notebook**
+
+Aspose.Note API provides the capability to remove a child node from OneNote notebook. The RemoveChild method exposed by the API's Notebook class lets you remove a child node that is meant to be removed from the Notebook.
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+// Load a OneNote Notebook
+var notebook = new Notebook(dataDir + "test.onetoc2");
+
+// Traverse through its child nodes for searching the desired child item
+foreach (var child in new List<INotebookChildNode>(notebook))
+{
+    if (child.DisplayName == "Remove Me")
+    {
+        // Remove the Child Item from the Notebook
+        notebook.RemoveChild(child);
+    }
+}
+
+dataDir = dataDir + "RemoveChildNode_out.onetoc2";
+
+// Save the Notebook
+notebook.Save(dataDir);
+```
+
+## **Converting Notebook Document to Image**
+
+Aspose.Note API provides the capability to convert Notebook documents (.onetoc2) to image. The API can export the document to image directly or we can also specify additional save options using the NotebookImageSaveOptions class.
+
+### **Exporting Notebook to Image**
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+// Load a OneNote Notebook
+var notebook = new Notebook(dataDir + "Notizbuch �ffnen.onetoc2");
+
+dataDir = dataDir + "ConvertToImage_out.png";
+
+// Save the Notebook
+notebook.Save(dataDir);
+```
+
+### **Exporting Notebook to Image with Options**
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+// Load a OneNote Notebook
+var notebook = new Notebook(dataDir + "Notizbuch �ffnen.onetoc2");
+
+var notebookSaveOptions = new NotebookImageSaveOptions(SaveFormat.Png);
+
+var documentSaveOptions = notebookSaveOptions.DocumentSaveOptions;
+
+documentSaveOptions.Resolution = 400;
+
+dataDir = dataDir + "ConvertToImageWithOptions_out.png";
+
+// Save the Notebook
+notebook.Save(dataDir, notebookSaveOptions);
+```
+
+### **Export to Image as a Flattened Notebook**
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+// Load a OneNote Notebook
+var notebook = new Notebook(dataDir + "Notizbuch öffnen.onetoc2");
+
+var notebookSaveOptions = new NotebookImageSaveOptions(SaveFormat.Png);
+
+var documentSaveOptions = notebookSaveOptions.DocumentSaveOptions;
+
+documentSaveOptions.Resolution = 400;
+notebookSaveOptions.Flatten = true;
+
+dataDir = dataDir + "ConvertToImageAsFlattenedNotebook_out.png";
+
+// Save the Notebook
+notebook.Save(dataDir, notebookSaveOptions);
+```
+
+## **Converting Notebook Document to PDF**
+
+Aspose.Note API provides the capability to convert Notebook documents (.onetoc2) to PDF format. The API can export the document to PDF directly or we can also specify additional save options using the NotebookPdfSaveOptions class. This article shows all the approaches to export Notebook to PDF.
+
+:::info
+Please note that you cannot set values against the **Application** and **Producer** fields, because of Aspose Ltd. and Aspose.Note for .NET x.x will be displayed against these fields.
+:::
+
+### **Exporting Notebook to PDF**
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+// Load a OneNote Notebook
+var notebook = new Notebook(dataDir + "Notizbuch �ffnen.onetoc2");
+
+dataDir = dataDir + "ConvertToPDF_out.pdf";
+
+// Save the Notebook
+notebook.Save(dataDir);
+```
+
+### **Exporting Notebook to PDF with Options**
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+// Load a OneNote Notebook
+var notebook = new Notebook(dataDir + "Notizbuch �ffnen.onetoc2");
+
+var notebookSaveOptions = new NotebookPdfSaveOptions();
+
+var documentSaveOptions = notebookSaveOptions.DocumentSaveOptions;
+
+documentSaveOptions.PageSplittingAlgorithm = new KeepSolidObjectsAlgorithm();
+
+dataDir = dataDir + "ConvertToPDF_out.pdf";
+
+// Save the Notebook
+notebook.Save(dataDir, notebookSaveOptions);
+```
+
+### **Export to PDF as a Flattened Notebook**
+
+Aspose.Note API can be used to export a OneNote notebook as a Flattened PDF which exports all children to a single directory.
+
+```csharp
+// The path to the documents directory.
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+// Load a OneNote Notebook
+var notebook = new Notebook(dataDir + "Notizbuch �ffnen.onetoc2");
+
+dataDir = dataDir + "ConvertToPDFAsFlattened_out.pdf";
+// Save the Notebook
+notebook.Save(
+    dataDir,
+    new NotebookPdfSaveOptions
+    {
+        Flatten = true
+    });
+```
+
+## **Retrieve Documents from OneNote Notebook**
+
+The following code snippet demonstrates how to get all documents which are presented in the entire MS OneNote notebook including child notebooks.
+
+```csharp
+string inputFile = "notebook.onetoc2";
+string dataDir = RunExamples.GetDataDir_NoteBook();
+Notebook rootNotebook = new Notebook(dataDir + inputFile);
+
+IList<Document> allDocuments = rootNotebook.GetChildNodes<Document>();
+foreach (Document document in allDocuments) {
+ Console.WriteLine(document.DisplayName);
+}
+```
+
+## **Read RichText Nodes from Microsoft OneNote Notebook**
+
+The following code snippet demonstrates how to print all RichText nodes from MS OneNote notebook:
+
+```csharp
+string inputFile = "notebook.onetoc2";
+string dataDir = RunExamples.GetDataDir_NoteBook();
+
+Notebook rootNotebook = new Notebook(dataDir + inputFile);
+
+IList<RichText> allRichTextNodes = rootNotebook.GetChildNodes<RichText>();
+foreach (RichText richTextNode in allRichTextNodes) {
+ Console.WriteLine(richTextNode.Text);
+}
+```

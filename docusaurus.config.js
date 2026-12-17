@@ -6,6 +6,7 @@ const createChapterSidebar = require("./sidebars-chapters");
 const cellsChapters = require("./sidebars-cells-chapters.json");
 const emailChapters = require("./sidebars-email-chapters.json");
 const wordsChapters = require("./sidebars-words-chapters.json");
+const noteNetChapters = require("./sidebars-note-net-chapters.json");
 
 const config = {
   title: "Conholdate.Total Documentation",
@@ -62,7 +63,7 @@ const config = {
         routeBasePath: "net",
         sidebarPath: require.resolve("./sidebars-net.js"),
         sidebarItemsGenerator: createChapterSidebar(
-          {cells: cellsChapters.net, email: emailChapters.net, words: wordsChapters.net}
+          {cells: cellsChapters.net, email: emailChapters.net, words: wordsChapters.net, note: noteNetChapters}
         ),
         lastVersion: "current",
         versions: {
