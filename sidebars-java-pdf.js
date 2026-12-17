@@ -1,6 +1,7 @@
 const createChapterSidebar = require("./sidebars-chapters");
 
 module.exports = createChapterSidebar({pdf: [
+  "pdf/whatsnew",
   {
     label: "Overview",
     doc: "pdf/overview",
@@ -845,5 +846,6 @@ module.exports = createChapterSidebar({pdf: [
         ]
       }
     ]
-  }
+  },
+  "pdf/faq"
 ]});
