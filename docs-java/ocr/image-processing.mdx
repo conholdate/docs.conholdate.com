@@ -1,0 +1,143 @@
+---
+title: "Image processing"
+sidebar_label: "Image processing"
+sidebar_key: "java-ocr-image-processing"
+sidebar_position: 11
+description: "Automatic or manual actions for formatting an image before sending it for recognition."
+product: "ocr"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-ocr/Aspose.OCR-Documentation"
+source_path: "java/developer-reference/image-preprocessing/_index.md"
+source_commit: "302d738300e97eae6da3a5e607b09dd5685136e5"
+source_sha256: "a2f49d6e9332378e188d6352455c6bcc95293b936cca01ceec51dfae84b64048"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/ocr/java/image-processing/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-ocr/Aspose.OCR-Documentation/302d738300e97eae6da3a5e607b09dd5685136e5/java/developer-reference/image-preprocessing/_index.md"
+source_snapshot_sha256: "cdc09eb81b8d7c16c61bd3cec71370f9f7e179b378de7289ae26719c5386eb04"
+---
+
+:::info
+Aspose.OCR for Java is included in Conholdate.Total for Java.
+:::
+
+
+import "./_remote-markdown.css";
+
+The accuracy and reliability of text recognition is highly dependent on the quality of the original image. Aspose.OCR offers a large number of fully automated and manual image processing filters that enhance an image before it is sent to the OCR engine.
+
+Each preprocessing filter increases the image processing time. The approximate amount of additional time required for pre-processing (as a percentage of the minimum image processing pipeline) is listed in the **Performance Impact** column.
+
+<div className="docs-owner-markdown-table">
+
+| Filter | Action | Performance impact | Usage scenarios |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [Skew correction](/java/ocr/deskew/#automatic-skew-correction) | Automatically straighten images aligned at a slight angle to the horizontal. | 12% | Skewed images |
+| [Rotation](/java/ocr/deskew/#manual-skew-correction) | Manually rotate severely skewed images. | 7.5% | Rotated images |
+| [Noise removal](/java/ocr/denoise/) | Automatically remove dirt, spots, scratches, glare, unwanted gradients, and other noise from photos and scans. | 175% extra time<br />38% more memory <sup>(1)</sup> | Photos<br />Old books<br />Newspapers<br />Postcards<br />Documents with stains and dirt |
+| [Contrast correction](/java/ocr/contrast/) | Automatically adjust the image contrast. | 7.5% | Photos<br />Old papers<br />Text on a background |
+| [Resizing](/java/ocr/resize/) | Proportionally scale images up / down, or manually define the width and height of the image. | up to 100% <sup>(2)</sup> | Medication guides<br />Food labels<br />Full-sized photos from modern cameras and smartphones<br />Scanned images at very high DPI |
+| [Binarization](/java/ocr/binarization/) | Convert images to black and white automatically or manually adjust the criteria that determines whether a pixel is considered black or white. | 0.9% | Always used for text detection and most automatic image corrections |
+| [Conversion to grayscale](/java/ocr/grayscale/) | Discard color information from images and leave only shades of gray. | 0.5% | Photos<br />Scanned ID cards<br />Full-color scans |
+| [Color inversion](/java/ocr/invert/) | Swap image colors so that light areas appear dark and dark areas appear light. | 0.25% | White text on black background<br />Advertisements<br />Business cards<br />Screenshots |
+| [Dilation](/java/ocr/dilate/) | Increase the thickness of characters in an image by adding pixels to the edges of high-contrast objects, such as letters. | 3.1% | Receipts<br />Printouts with very thin font |
+| [Median filter](/java/ocr/median/) | Blur noisy images while preserving the edges of high-contrast objects like letters. | 6.25% | Photos taken in low light conditions<br />Poor quality printouts<br />Highly compressed JPEG's |
+| [Dewarping](/java/ocr/dewarp/) | Straighten page curvature and fix camera lens distortion for page photos.<br />**This method requires significant resources and time!** Consider using it only if the image has geometric distortions preventing accurate recognition. | **30-40 seconds**;<br />**Up to 4 times more memory** <sup>(3)</sup> | Photos of curved pages<br />Ultra wide-angle and fisheye photos<br />Photos from entry-level smartphones |
+
+</div>
+
+:::info
+**Notes**
+
+1. Automatic noise removal uses a powerful artificial intelligence algorithm that consumes significant computing resources and RAM. Use it with care, especially when developing public websites and mobile apps.
+2. Resizing takes between 6% and 100% more time than the minimum processing pipeline, depending on the original image size.
+3. Due to the high complexity of the underlying neural network, dewarping is resource- and time-intensive. Actual numbers may vary greatly depending on the performance of the computer and the characteristics of the original image.
+   :::
+
+## Chaining preprocessing filters
+
+Multiple preprocessing filters can be applied to the same image to further improve the recognition quality. The filters are applied one by one in the order they are added to <a href="https://reference.aspose.com/ocr/java/com.aspose.ocr/PreprocessingFilter" target="_blank" rel="nofollow noopener noreferrer">`PreprocessingFilter`</a> object.
+
+Note that each filter requires additional time and resources on the computer running the application. Do not add extra filters if you are satisfied with the recognition accuracy, especially when developing web applications.
+
+```java
+PreprocessingFilter filters = new PreprocessingFilter();
+filters.add(PreprocessingFilter.Threshold({THRESHOLD}));
+filters.add(PreprocessingFilter.AutoSkew());
+filters.add(PreprocessingFilter.Rotate({ANGLE}));
+filters.add(PreprocessingFilter.AutoDenoising());
+filters.add(PreprocessingFilter.ContrastCorrectionFilter());
+filters.add(PreprocessingFilter.Scale({RATIO}));
+filters.add(PreprocessingFilter.Resize({WIDTH}, {HEIGHT}));
+filters.add(PreprocessingFilter.ToGrayscale());
+filters.add(PreprocessingFilter.Invert());
+filters.add(PreprocessingFilter.Dilate());
+filters.add(PreprocessingFilter.Median());
+```
+
+## Image regions preprocessing
+
+Most preprocessing filters can be applied to specific regions of an image. For example, you can invert a newspaper headline written in white on black, leaving the rest of the article unchanged.
+
+Multiple preprocessing filters can be applied to different regions of the same image. If the regions intersect each other, filters are applied to the intersection in their [chaining](#chaining-preprocessing-filters) order in <a href="https://reference.aspose.com/ocr/java/com.aspose.ocr/PreprocessingFilter" target="_blank" rel="nofollow noopener noreferrer">`PreprocessingFilter`</a> object.
+
+![Applying preprocessing to intersecting regions](/java/ocr/images/e7ca58bd4d706b05-filter-region.png)
+
+To apply a filter to an area, specify its top left corner along with width and height as <a href="https://docs.oracle.com/javase/8/docs/api/java/awt/Rectangle.html" target="_blank" rel="nofollow noopener noreferrer">`Rectangle`</a> object. If the region is omitted, the filter is applied to the entire image.
+
+```java
+// Define image regions
+Rectangle blackRectangle = new Rectangle(5, 161, 340, 113);
+PreprocessingFilter filters = new PreprocessingFilter();
+// (1) Invert black region
+filters.add(PreprocessingFilter.Invert(blackRectangle));
+// (2) Denoise entire image
+filters.add(PreprocessingFilter.AutoDenoising());
+```
+
+The following filters can be applied to regions:
+
+- [Skew correction](/java/ocr/deskew/#image-regions-preprocessing)
+- [Noise removal](/java/ocr/denoise/#image-regions-preprocessing)
+- [Contrast correction](/java/ocr/contrast/#image-regions-preprocessing)
+- [Binarization](/java/ocr/binarization/#image-regions-preprocessing)
+- [Color inversion](/java/ocr/invert/#image-regions-preprocessing)
+- [Dilation](/java/ocr/dilate/#image-regions-preprocessing)
+- [Median filter](/java/ocr/median/#image-regions-preprocessing)
+
+## Previewing and saving processed images
+
+Aspose.OCR for Java offers an easy way to access or save processed images using the methods of the static <a href="https://reference.aspose.com/ocr/java/com.aspose.ocr/imageprocessing/" target="_blank" rel="nofollow noopener noreferrer">`ImageProcessing`</a> class:
+
+<div className="docs-owner-markdown-table">
+
+| Method | Return value | Description |
+| ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a href="https://reference.aspose.com/ocr/java/com.aspose.ocr/imageprocessing/#Render-com.aspose.ocr.OcrInput-" target="_blank" rel="nofollow noopener noreferrer">`Render`</a> | <a href="https://reference.aspose.com/ocr/java/com.aspose.ocr/ocrinput/" target="_blank" rel="nofollow noopener noreferrer">`OcrInput`</a> | Applies processing filters to all images in a [batch](/java/ocr/ocrinput/) and returns a new batch with processed images. This batch can later be submitted for recognition or used for optimization. |
+| <a href="https://reference.aspose.com/ocr/java/com.aspose.ocr/imageprocessing/#Save-com.aspose.ocr.OcrInput-java.lang.String-" target="_blank" rel="nofollow noopener noreferrer">`Save`</a> | <a href="https://reference.aspose.com/ocr/java/com.aspose.ocr/ocrinput/" target="_blank" rel="nofollow noopener noreferrer">`OcrInput`</a> | Applies processing filters to all images in [batch](/java/ocr/ocrinput/) and saves the resulting images in the specified folder. That method also returns a new batch with processed images, that can be later submitted for the recognition. |
+
+</div>
+
+You can use these methods to analyze the effectiveness of processing filters, exclude unnecessary filters that consume resources without affecting the result, or show the result of image processing in the user interface.
+
+:::info
+
+- Processing filters are applied to all images in the batch, including those without text.
+- PDF documents can contain more than one image per page. Therefore, the resulting `OcrInput` object can contain more images than the number of pages in the document.
+  :::
+
+```java
+// Set processing filters
+PreprocessingFilter filters = new PreprocessingFilter();
+filters.add(PreprocessingFilter.AutoDenoising());
+filters.add(PreprocessingFilter.Median());
+// Prepare batch
+OcrInput images = new OcrInput(InputType.SingleImage, filters);
+images.add("image1.png");
+images.add("image2.jpg");
+// Save processed images from the provided PDF to the folder
+ImageProcessing.Save(images, "C:\\images");
+```

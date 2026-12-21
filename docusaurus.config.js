@@ -8,6 +8,7 @@ const emailChapters = require("./sidebars-email-chapters.json");
 const wordsChapters = require("./sidebars-words-chapters.json");
 const noteNetChapters = require("./sidebars-note-net-chapters.json");
 const noteJavaChapters = require("./sidebars-note-java-chapters.json");
+const ocrJavaChapters = require("./sidebars-ocr-java-chapters.json");
 
 const config = {
   title: "Conholdate.Total Documentation",
@@ -86,7 +87,7 @@ const config = {
         routeBasePath: "java",
         sidebarPath: require.resolve("./sidebars-java.js"),
         sidebarItemsGenerator: createChapterSidebar(
-          {cells: cellsChapters.java, email: emailChapters.java, words: wordsChapters.java, note: noteJavaChapters},
+          {cells: cellsChapters.java, email: emailChapters.java, words: wordsChapters.java, note: noteJavaChapters, ocr: ocrJavaChapters},
           require("./sidebars-java-pdf")
         ),
         lastVersion: "current",
