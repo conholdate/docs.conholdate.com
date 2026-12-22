@@ -1,0 +1,178 @@
+---
+title: "Glyphs and Metrics of TrueType Fonts | .NET"
+sidebar_label: "Glyphs and Metrics of TrueType Fonts | .NET"
+sidebar_key: "net-font-glyphs-and-metrics-truetype-opentype-fonts"
+sidebar_position: 15
+description: "C# APIs for the developers to manipulate and font files. Learn the fundamentals on how to work with glyphs and metrics of TTF fonts within .NET."
+product: "font"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-font/Aspose.Font-Documentation"
+source_path: "net/developer-guide/working-with-truetype-and-opentype-fonts/glyphs-and-metrics/_index.md"
+source_commit: "baf97db527d2bc6f4f2fd3ba0a9e7dc2e62529a7"
+source_sha256: "e16c0c9a866675ab35ff7e59f2d12cb39879a2401490c22a776c81c5c8d5bf80"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/font/net/glyphs-and-metrics-truetype-opentype-fonts/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-font/Aspose.Font-Documentation/baf97db527d2bc6f4f2fd3ba0a9e7dc2e62529a7/net/developer-guide/working-with-truetype-and-opentype-fonts/glyphs-and-metrics/_index.md"
+source_snapshot_sha256: "87143d4292744b720d845b844f3c318affe941a2cbb3a7662f68a6e315dfaef4"
+---
+
+:::info
+Aspose.Font for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+## **Get Font Metrics**
+
+Font metrics contain information such as `Ascender`, `Descender`, `TypoAscender`, `TypoDescender` and `UnitsPerEm`. Aspose.Font for .NET API can read the Font Metrics information from the TrueType Font file using the following sample code.
+
+```csharp
+// For complete examples and data files, please go to https://github.com/aspose-font/Aspose.Font-for-.NET
+string fileName = dataDir + "Montserrat-Regular.ttf"; //Font file name with full path
+
+FontDefinition fd = new FontDefinition(FontType.TTF, new FontFileDefinition("ttf", new FileSystemStreamSource(fileName)));
+TtfFont font = Aspose.Font.Font.Open(fd) as TtfFont;
+
+string name = font.FontName;
+Console.WriteLine("Font name: " + name);
+Console.WriteLine("Glyph count: " + font.NumGlyphs);
+string metrics = string.Format(
+    "Font metrics: ascender - {0}, descender - {1}, typo ascender = {2}, typo descender = {3}, UnitsPerEm = {4}",
+    font.Metrics.Ascender, font.Metrics.Descender,
+    font.Metrics.TypoAscender, font.Metrics.TypoDescender, font.Metrics.UnitsPerEM);
+
+Console.WriteLine(metrics);
+
+//Get cmap unicode encoding table from font as object TtfCMapFormatBaseTable to access information about font glyph for symbol 'A'.
+//Also check that font has object TtfGlyfTable (table 'glyf') to access glyph.
+Aspose.Font.TtfCMapFormats.TtfCMapFormatBaseTable cmapTable = null;
+if (font.TtfTables.CMapTable != null)
+{
+    cmapTable = font.TtfTables.CMapTable.FindUnicodeTable();
+}
+if (cmapTable != null && font.TtfTables.GlyfTable != null)
+{
+    Console.WriteLine("Font cmap unicode table: PlatformID = " + cmapTable.PlatformId + ", PlatformSpecificID = " + cmapTable.PlatformSpecificId);
+
+    //Code for 'A' symbol
+    char unicode = (char)65;
+
+    //Glyph index for 'A'
+    uint glIndex = cmapTable.GetGlyphIndex(unicode);
+
+    if (glIndex != 0)
+    {
+        //Glyph for 'A'
+        Glyph glyph = font.GetGlyphById(glIndex);
+        if (glyph != null)
+        {
+            //Print glyph metrics
+            Console.WriteLine("Glyph metrics for 'A' symbol:");
+            string bbox = string.Format(
+                "Glyph BBox: Xmin = {0}, Xmax = {1}" + ", Ymin = {2}, Ymax = {3}",
+                glyph.GlyphBBox.XMin, glyph.GlyphBBox.XMax,
+                glyph.GlyphBBox.YMin, glyph.GlyphBBox.YMax);
+            Console.WriteLine(bbox);
+            Console.WriteLine("Width:" + font.Metrics.GetGlyphWidth(new GlyphUInt32Id(glIndex)));
+        }
+    }
+}
+```
+
+## **Detect Latin Symbols**
+
+Aspose.Font for .NET lets you detect Latin Symbols from TrueType font files. This can be achieved using the following sample code.
+
+- Load the Font file using FontFileDefinition
+- Decode the GlyphId using the DecodeToGid() method
+
+```csharp
+// For complete examples and data files, please go to https://github.com/aspose-font/Aspose.Font-for-.NET
+string fileName = dataDir + "Montserrat-Regular.ttf"; //Font file name with full path
+
+FontDefinition fd = new FontDefinition(FontType.TTF, new FontFileDefinition("ttf", new FileSystemStreamSource(fileName)));
+TtfFont ttfFont = Aspose.Font.Font.Open(fd) as TtfFont;
+
+bool latinText = true;
+
+
+for (uint code = 65; code < 123; code++)
+{
+    GlyphId gid = ttfFont.Encoding.DecodeToGid(code);
+    if (gid == null || gid == GlyphUInt32Id.NotDefId)
+    {
+        latinText = false;
+    }
+}
+
+if (latinText)
+{
+    Console.WriteLine(string.Format("Font {0} supports latin symbols.", ttfFont.FontName));
+}
+else
+{
+    Console.WriteLine(string.Format("Latin symbols are not supported by font {0}.", ttfFont.FontName));
+}
+```
+
+## **Extract License Restrictions**
+
+Use Aspose.Font for .NET API to extract licensing restrictions from font files. Fonts can have licensing information embedded into these in one of the following modes.
+
+- `Editable Embedding` - Font may be embedded, and may be temporarily loaded on other systems. In addition, editing is permitted, including ability to format new text using the embedded font, and changes may be saved.
+- `Installable Embedding` - Font may be embedded, and may be permanently installed for use on a remote systems, or for use by other users.
+- `Preview and Print Embedding` - Font may be embedded, and may be temporarily loaded on other systems for purposes of viewing or printing the document.
+- `Restricted Embedding` - Font must not be modified, embedded or exchanged in any manner without first obtaining explicit permission of the legal owner.
+
+The following code sample shows how to use an object Aspose.Font.Ttf.LicenseFlags to get information about font license restrictions(flag fsType from table OS/2) in convenient form.
+
+```csharp
+// For complete examples and data files, please go to https://github.com/aspose-font/Aspose.Font-for-.NET
+string dataDir = RunExamples.GetDataDir_Data();
+//Font to check
+string fileName = dataDir + "Montserrat-Regular.ttf"; //Font file name with full path
+
+FontDefinition fd = new FontDefinition(FontType.TTF, new FontFileDefinition("ttf", new FileSystemStreamSource(fileName)));
+TtfFont font = Aspose.Font.Font.Open(fd) as TtfFont;
+LicenseFlags licenseFlags = null;
+if (font.TtfTables.Os2Table != null)
+{
+    licenseFlags = font.TtfTables.Os2Table.GetLicenseFlags();
+}
+
+if (licenseFlags == null || licenseFlags.FSTypeAbsent)
+{
+    Console.WriteLine(string.Format("Font {0} has no embedded license restrictions", font.FontName));
+}
+else
+{
+    if (licenseFlags.IsEditableEmbedding)
+    {
+        Console.WriteLine(
+            string.Format("Font {0} may be embedded, and may be temporarily loaded on other systems.", font.FontName)
+            + " In addition, editing is permitted, including ability to format new text"
+            + " using the embedded font, and changes may be saved.");
+    }
+    else if (licenseFlags.IsInstallableEmbedding)
+    {
+        Console.WriteLine(
+            string.Format("Font {0} may be embedded, and may be permanently installed", font.FontName)
+            + " for use on a remote systems, or for use by other users.");
+    }
+    else if (licenseFlags.IsPreviewAndPrintEmbedding)
+    {
+        Console.WriteLine(
+            string.Format("Font {0} may be embedded, and may be temporarily loaded", font.FontName)
+            + "  on other systems for purposes of viewing or printing the document.");
+    }
+    else if (licenseFlags.IsRestrictedLicenseEmbedding)
+    {
+        Console.WriteLine(
+            string.Format("Font {0} must not be modified, embedded or exchanged in any manner", font.FontName)
+            + " without first obtaining explicit permission of the legal owner.");
+    }
+}
+```
