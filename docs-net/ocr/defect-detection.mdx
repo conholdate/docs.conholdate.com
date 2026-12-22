@@ -1,0 +1,82 @@
+---
+title: "Defect detection"
+sidebar_label: "Defect detection"
+sidebar_key: "net-ocr-defect-detection"
+sidebar_position: 70
+description: "How to automatically find problem areas in an image that may be recognized inaccurately."
+product: "ocr"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-ocr/Aspose.OCR-Documentation"
+source_path: "net/developer-reference/defects/_index.md"
+source_commit: "302d738300e97eae6da3a5e607b09dd5685136e5"
+source_sha256: "18bce610a38591b62934a8f282538ecaf404c5735b5e777bc9ceedfb49199d03"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/ocr/net/defect-detection/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-ocr/Aspose.OCR-Documentation/302d738300e97eae6da3a5e607b09dd5685136e5/net/developer-reference/defects/_index.md"
+source_snapshot_sha256: "1b1f2492209d945b1b77e87d27733da3d718d1de74c669bf3de2bb31ee908963"
+---
+
+:::info
+Aspose.OCR for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+import "./_remote-markdown.css";
+
+Image defects can significantly impact the accuracy of OCR. They can be caused by the quality of the image acquisition process, environmental conditions, and the hardware used to capture the image. To improve recognition accuracy, it is essential to [preprocess and enhance](/net/ocr/image-processing/) images to mitigate these defects whenever possible.
+
+Aspose.OCR for .NET can automatically find potentially problematic areas of image and return the information on the type of defect and its coordinates. The following types of defects can be found:
+
+<div className="docs-owner-markdown-table">
+
+| Defect | Enumeration | Description | Impact | How to mitigate |
+| ---------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a href="https://en.wikipedia.org/wiki/Salt-and-pepper_noise" target="_blank" rel="nofollow noopener noreferrer">Salt-and-pepper noise</a> | `Aspose.OCR.DefectType.SALT_PEPPER_NOISE` | Appears as random white and black pixels scattered across the area. Often occurs in digital photographs. | Some characters are misidentified; Unnecessary dots or commas appear in recognition results | Apply [median filter](/net/ocr/median/); Use [automatic noise removal](/net/ocr/denoise/) |
+| Low contrast between text and background | `Aspose.OCR.DefectType.LOW_CONTRAST` | Highlights and shadows typically appear on curved pages. | Low recognition accuracy; Text not recognized (ignored by OCR engine) | [Automatically adjust contrast](/net/ocr/contrast/); [Convert to grayscale](/net/ocr/grayscale/); [Binarize with high threshold](/net/ocr/binarization/#using-binarization-threshold) |
+| Blur | `Aspose.OCR.DefectType.BLUR` | The entire image or some of its areas are out of focus.<br />**Important:** This detection algorithm can only identify the entire image as blurry. Specific areas cannot be detected. | Characters are not recognized correctly; Text not recognized (ignored by OCR engine) | Use [automatic contrast correction](/net/ocr/contrast/); [Convert image to grayscale](/net/ocr/grayscale/) |
+| Glare | `Aspose.OCR.DefectType.GLARE` | Highlight areas in an image caused by uneven lighting, such as spot lights or flash. | Low recognition accuracy; Text not recognized (ignored by OCR engine) | [Automatically adjust contrast](/net/ocr/contrast/); [Convert to grayscale](/net/ocr/grayscale/); [Binarize with high threshold](/net/ocr/binarization/#using-binarization-threshold) |
+| *All supported defects* | `Aspose.OCR.DefectType.ALL` | All above-mentioned defects. | See the corresponding defect for details. | See the corresponding defect for details. |
+
+</div>
+
+You can highlight problem areas when previewing an image and even OCR them using alternative recognition settings to get a better result.
+
+## Detecting defects
+
+To find defects on images, provide the [collection of images](/net/ocr/ocrinput/) and specify the type of defect to `Aspose.OCR.AsposeOcr.DetectDefects()` method.
+
+The method returns `DefectOutput` object with the following properties:
+
+<div className="docs-owner-markdown-table">
+
+| Property | Type | Description |
+| ------------- | ------------------- | ---------------------------------------------------------------- |
+| `Source` | `string` | Image path. |
+| `Page` | `int` | Page number of multi-page images. |
+| `defectAreas` | `List<DefectAreas>` | The list of defects and areas of an image where they were found. |
+
+</div>
+
+```csharp
+var api = new Aspose.OCR.AsposeOcr();
+var input = new OcrInput(InputType.SingleImage);
+input.Add("source.png");
+// Find shadows and highlights
+var defects = api.DetectDefects(input, DefectType.LOW_CONTRAST);
+foreach (var defect in defects)
+{
+	Console.WriteLine($"Image path: {defect.Source} | Page: {defect.Page}");
+	foreach (var areas in defect.defectAreas)
+	{
+		Console.WriteLine($"Number of low-contrast areas: {areas.rectangles.Count()}");
+	}
+}
+```
+
+## Live demo
+
+![Low-contrast image](/net/ocr/images/c4fc1a67b4b4326d-demo.png)

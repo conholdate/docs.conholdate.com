@@ -1,0 +1,255 @@
+---
+title: "Archival scanning and OCR"
+sidebar_label: "Archival scanning and OCR"
+sidebar_key: "net-ocr-archival-scanning"
+sidebar_position: 50
+description: "Automatically tag images based on their content, organize them into archives, and reduce file size to save disk space."
+product: "ocr"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-ocr/Aspose.OCR-Documentation"
+source_path: "net/use-cases/archival-scanning/_index.md"
+source_commit: "302d738300e97eae6da3a5e607b09dd5685136e5"
+source_sha256: "81ce2e2883d5c81eff336ae24e96c9306c88c91a80c983f99ed2b6c07b400a70"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/ocr/net/archival-scanning/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-ocr/Aspose.OCR-Documentation/302d738300e97eae6da3a5e607b09dd5685136e5/net/use-cases/archival-scanning/_index.md"
+source_snapshot_sha256: "981026c598ce2d8c43dc3b31fabbb3701715b26ca191f727c8e4e919521c43c7"
+---
+
+:::info
+Aspose.OCR for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+import "./_remote-markdown.css";
+
+Most organizations maintain large digital archives of scanned documents as part of their information management and preservation strategies. These digital archives often contain a wide range of business-critical materials, including historical records, legal documents, research papers and more. Effectively organizing and managing these archives is critical for efficient retrieval, compliance, and long-term retention. Here are some key considerations and best practices for maintaining image archives:
+
+- Develop a consistent and descriptive file naming convention based on the content of the images. This helps you easily identify and organize your files.
+- Organize scanned documents into a logical folder structure. You can categorize them by topic, date, department or any other relevant criteria.
+- Generate complete metadata for every scanned document. Metadata should include information from the document and any other relevant details. This metadata is critical to searching and retrieving information.
+
+The choice of how to process text associated with scans or photographs depends on your business needs: store them alongside image files, put them into a database, or analyze the data in real time.
+
+Digital image archives can take up a significant amount of disk space. The size of the image archive depends on several factors, including the resolution and format of the images, the number of images, and the level of compression applied.
+
+**Aspose.OCR for .NET** offers a wide range of features that make it easy to process any number of images. You can extract texts from images, archives and entire catalogues. You can also find and read only specific areas of an image rather than all the text, which is very useful for organizing standardized documents.
+
+In addition to reading images, you can reduce the size of image files by converting them to black and white, downsizing, or converting them to other file formats.
+
+The following example demonstrates how to organize a large number of uniform documents based on their content. The task can be achieved using only 78 lines of code, including comments.
+
+## Sample images
+
+Download sample invoice images (1.2 MB):
+
+![Invoice 1](/net/ocr/images/e74a9ba32e5156e9-01.jpg) ![Invoice 2](/net/ocr/images/13a7fa607a647640-02.jpg) ![Invoice 3](/net/ocr/images/658f898630fab8a9-03.jpg)
+
+## Preparation
+
+1. Get a [trial license](/net/ocr/licensing/) to make sure that all text is recognized without limitations.
+2. Create a new C# project in Visual Studio. You can use a very basic project template, such as **Console App**.
+3. [Install](/net/ocr/installation/) **Aspose.OCR** (CPU-based) NuGet package to the project.
+4. Create a folder named "*invoices*" under **bin\Debug** or **bin\Debug\net6.0** directory of the project.
+5. Save the downloaded invoice images to "*invoices*" folder.
+
+## Coding
+
+1. Declare the following namespaces to improve the code readability:
+   ```csharp
+   using Aspose.Drawing;
+   using Aspose.Drawing.Imaging;
+   using Aspose.OCR;
+   using Aspose.OCR.Models.PreprocessingFilters;
+   ```
+2. Declare a class for storing extracted invoice data:
+   ```csharp
+   private class Invoice
+   {
+   	public string Number;
+   	public string Date;
+   	public string BillTo;
+
+   	public string FileName => $"Invoice_{this.Number}_{this.Date}_{this.BillTo}.jpg";
+
+   	public Invoice(List<string> recognitionAreas)
+   	{
+   		this.Number = recognitionAreas[1].Replace("\n", "");
+   		this.Date = recognitionAreas[0].Replace("\n", "");
+   		this.BillTo = recognitionAreas[2].Replace("\n", "");
+   	}
+   }
+   ```
+3. Apply a [license](/net/ocr/licensing/#applying-a-developer-or-site-license):
+   ```csharp
+   License license = new License();
+   license.SetLicense("Aspose.OCR.lic");
+   ```
+4. Add scanned invoices to the batch:
+   ```csharp
+   OcrInput invoices = new OcrInput(InputType.SingleImage) {
+   	"invoices/01.jpg",
+   	"invoices/02.jpg",
+   	"invoices/03.jpg"
+   };
+   ```
+5. Invert header color to improve recognition accuracy:
+   ```csharp
+   PreprocessingFilter preprocess = new PreprocessingFilter() {
+   	PreprocessingFilter.Invert(new Rectangle(149, 566, 1314, 247))
+   };
+   invoices.ReplaceFilters(preprocess);
+   ```
+6. Specify image areas which contain the required invoice parameters:
+   ```csharp
+   RecognitionSettings settings = new RecognitionSettings();
+   settings.RecognitionAreas = new List<Aspose.Drawing.Rectangle> {
+    new Rectangle(1200, 620, 200, 35), // invoice date
+    new Rectangle(1200, 660, 200, 35), // invoice number
+    new Rectangle(150, 955, 1310, 32)  // bill to name
+   };
+   ```
+7. Fetch data from invoices:
+   ```csharp
+   List<Invoice> invoiceData = new List<Invoice>();
+   AsposeOcr api = new AsposeOcr();
+   List<RecognitionResult> results = api.Recognize(invoices, settings);
+   foreach(var result in results)
+   {
+   	invoiceData.Add(new Invoice(result.RecognitionAreasText));
+   }
+   ```
+8. Adjust image processing settings to save disk space when storing an archive:
+   ```csharp
+   PreprocessingFilter saveSpace = new PreprocessingFilter() {
+   	PreprocessingFilter.Binarize(),
+   	PreprocessingFilter.Scale(0.5F)
+   };
+   invoices.ReplaceFilters(saveSpace);
+   ```
+9. Save archived copies of the invoices:
+   ```csharp
+   string targetDirectoryName = "archive";
+   Directory.CreateDirectory(targetDirectoryName);
+   var convertedInvoices = ImageProcessing.Render(invoices);
+   for(int i = 0; i<convertedInvoices.Count(); i++)
+   {
+   	using(Image image = Image.FromStream(convertedInvoices[i].Stream))
+   	{
+   		image.Save($"{targetDirectoryName}/{invoiceData[i].FileName}", ImageFormat.Jpeg);
+   	}
+   }
+   ```
+
+### Full code
+
+```csharp
+using Aspose.Drawing;
+using Aspose.Drawing.Imaging;
+using Aspose.OCR;
+using Aspose.OCR.Models.PreprocessingFilters;
+
+namespace ArchivalOCR
+{
+	internal class Program
+	{
+		private class Invoice
+		{
+			public string Number;
+			public string Date;
+			public string BillTo;
+
+			public string FileName => $"Invoice_{this.Number}_{this.Date}_{this.BillTo}.jpg";
+
+			public Invoice(List<string> recognitionAreas)
+			{
+				this.Number = recognitionAreas[1].Replace("\n", "");
+				this.Date = recognitionAreas[0].Replace("\n", "");
+				this.BillTo = recognitionAreas[2].Replace("\n", "");
+			}
+		}
+
+		static void Main(string[] args)
+		{
+			// Apply license
+			Aspose.OCR.License license = new Aspose.OCR.License();
+			license.SetLicense("Aspose.OCR.lic");
+			// Add scanned invoices to the batch
+			OcrInput invoices = new OcrInput(InputType.SingleImage) {
+				"invoices/01.jpg",
+				"invoices/02.jpg",
+				"invoices/03.jpg"
+			};
+			// Invert header colors
+			PreprocessingFilter preprocess = new PreprocessingFilter() {
+				PreprocessingFilter.Invert(new Rectangle(149, 566, 1314, 247))
+			};
+			invoices.ReplaceFilters(preprocess);
+			// Specify recognition areas
+			RecognitionSettings settings = new RecognitionSettings();
+			settings.RecognitionAreas = new List<Aspose.Drawing.Rectangle> {
+				new Rectangle(1200, 620, 200, 35), // invoice date
+				new Rectangle(1200, 660, 200, 35), // invoice number
+				new Rectangle(150, 955, 1310, 32)  // bill to name
+			};
+			// Fetch data from invoices
+			List<Invoice> invoiceData = new List<Invoice>();
+			AsposeOcr api = new AsposeOcr();
+			List<RecognitionResult> results = api.Recognize(invoices, settings);
+			foreach(var result in results)
+			{
+				invoiceData.Add(new Invoice(result.RecognitionAreasText));
+			}
+			// Adjust image processing to save disk space
+			PreprocessingFilter saveSpace = new PreprocessingFilter() {
+				PreprocessingFilter.Binarize(),
+				PreprocessingFilter.Scale(0.5F)
+			};
+			invoices.ReplaceFilters(saveSpace);
+			// Save archived copies of the invoices
+			string targetDirectoryName = "archive";
+			Directory.CreateDirectory(targetDirectoryName);
+			var convertedInvoices = ImageProcessing.Render(invoices);
+			for(int i = 0; i<convertedInvoices.Count(); i++)
+			{
+				using(Image image = Image.FromStream(convertedInvoices[i].Stream))
+				{
+					image.Save($"{targetDirectoryName}/{invoiceData[i].FileName}", ImageFormat.Jpeg);
+				}
+			}
+			// Report progress
+			Console.WriteLine($@"The invoices are organized into ""{Path.GetFullPath(targetDirectoryName)}"" folder.");
+		}
+	}
+}
+```
+
+## Running
+
+Run the program directly from the Visual Studio or build it and execute the file from the command line. Wait a few seconds, depending on your system performance, until "*The invoices are organized into "\{project path\}\archive" folder.*" message is displayed in the console.
+
+Open **archive** folder in the project directory. As you can see, the invoice images have been converted to black and white to reduce file size and renamed to match the invoice details:
+
+<div className="docs-owner-markdown-table">
+
+| Original invoice image | Original invoice image size | New invoice file name | New invoice image size |
+| ---------------------- | --------------------------- | ----------------------------------------- | ---------------------- |
+| 01.jpg | 404 KB | Invoice_1234_28-SEP-2023_John Smith.jpg | 63.4 KB |
+| 02.jpg | 411 KB | Invoice_2345_03-SEP-2023_Road Runner.jpg | 64.7 KB |
+| 03.jpg | 414 KB | Invoice_12_25-DEC-2000_Wile E. Covote.jpg | 64.3 KB |
+
+</div>
+
+## Learn more
+
+- Enhance the image using fully automated and manual [processing filters](/net/ocr/image-processing/).
+- [Improve recognition accuracy](/net/ocr/recognition-settings-common/).
+- Find and read only certain [areas](/net/ocr/image-regions/) of an image.
+- Use [specialized OCR methods](/net/ocr/specialized-recognition-methods/) for extracting text from certain types of images.
+- [Compare texts](/net/ocr/image-text-compare/) on two images, regardless of the font, text size, case, styles, and colors.
+- [Find text on images](/net/ocr/find-text/).
+- [Save](/net/ocr/save/) recognition results in multiple formats so they can be shared, stored in a database, displayed, or analyzed.

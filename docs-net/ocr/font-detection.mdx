@@ -1,0 +1,123 @@
+---
+title: "Font detection"
+sidebar_label: "Font detection"
+sidebar_key: "net-ocr-font-detection"
+sidebar_position: 52
+description: "How to detect font family, style, size, and confidence for recognized text lines."
+product: "ocr"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-ocr/Aspose.OCR-Documentation"
+source_path: "net/developer-reference/font-detection/_index.md"
+source_commit: "302d738300e97eae6da3a5e607b09dd5685136e5"
+source_sha256: "90883b133dfb1930c60c6b9b7eca73fe1681ad2b500770f4b0a289c57f5c45a1"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/ocr/net/font-detection/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-ocr/Aspose.OCR-Documentation/302d738300e97eae6da3a5e607b09dd5685136e5/net/developer-reference/font-detection/_index.md"
+source_snapshot_sha256: "0d0e0fb3dae639ca3c1a48a232ed8b0706087605ff55de979a19d7489decf075"
+---
+
+:::info
+Aspose.OCR for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+import "./_remote-markdown.css";
+
+Aspose.OCR for .NET can detect font information for each recognized text line. This is useful when you need to preserve visual characteristics of recognized content or analyze documents by typography.
+
+Font detection is enabled through `RecognitionSettings.DetectFonts`. When the setting is enabled, each non-empty item in `RecognitionResult.RecognitionLinesResult` can contain a `FontLineResult` object in its `Font` property.
+
+:::info
+Font detection is designed for recognized text lines. Enable line-level recognition output and use clear, sufficiently large text images for best results.
+:::
+
+## Font information
+
+`FontLineResult` contains the following information:
+
+<div className="docs-owner-markdown-table">
+
+| Property | Type | Description |
+| ----------------- | --------- | ----------------------------------------------------------------------- |
+| `LineIndex` | `int` | Zero-based line index in the processed font batch. |
+| `SizePx` | `int` | Detected line height in pixels. |
+| `SizePtEstimate` | `double?` | Estimated font size in points. |
+| `Style` | `string` | Detected font style, for example `regular`, `italic`, or `bold_italic`. |
+| `StyleConfidence` | `double` | Confidence score for the detected style. |
+| `Font` | `string` | Detected font family name. |
+| `FontConfidence` | `double` | Confidence score for the detected font family. |
+
+</div>
+
+## Detecting fonts
+
+Set `RecognitionSettings.DetectFonts` to `true`, recognize the image, and read the `Font` property of each recognized line.
+
+```csharp
+using Aspose.OCR;
+using System;
+using System.Linq;
+
+AsposeOcr api = new AsposeOcr();
+
+OcrInput input = new OcrInput(InputType.SingleImage);
+input.Add("source.png");
+
+RecognitionSettings settings = new RecognitionSettings
+{
+	DetectFonts = true,
+	DetectAreasMode = DetectAreasMode.LEAN,
+	Language = Language.Latin,
+	ThreadsCount = 1
+};
+
+RecognitionResult result = api.Recognize(input, settings)[0];
+
+foreach (RecognitionResult.LinesResult line in result.RecognitionLinesResult
+	.Where(line => !string.IsNullOrWhiteSpace(line.TextInLine)))
+{
+	FontLineResult font = line.Font;
+
+	Console.WriteLine(line.TextInLine);
+	Console.WriteLine($"Font: {font.Font} ({font.FontConfidence:P0})");
+	Console.WriteLine($"Style: {font.Style} ({font.StyleConfidence:P0})");
+	Console.WriteLine($"Size: {font.SizePx}px / {font.SizePtEstimate}pt");
+}
+```
+
+## Processing multiple images
+
+Font detection works with batches. Each `RecognitionResult` contains line-level font data for the corresponding input image or page.
+
+```csharp
+using Aspose.OCR;
+using System;
+using System.Linq;
+
+AsposeOcr api = new AsposeOcr();
+
+OcrInput input = new OcrInput(InputType.SingleImage);
+input.Add("arial.png");
+input.Add("calibri.png");
+
+RecognitionSettings settings = new RecognitionSettings
+{
+	DetectFonts = true,
+	DetectAreasMode = DetectAreasMode.LEAN,
+	Language = Language.Latin,
+	ThreadsCount = 1
+};
+
+foreach (RecognitionResult result in api.Recognize(input, settings))
+{
+	foreach (RecognitionResult.LinesResult line in result.RecognitionLinesResult
+		.Where(line => !string.IsNullOrWhiteSpace(line.TextInLine)))
+	{
+		Console.WriteLine($"{line.TextInLine}: {line.Font.Font}, {line.Font.Style}");
+	}
+}
+```

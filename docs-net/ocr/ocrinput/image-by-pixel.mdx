@@ -1,0 +1,120 @@
+---
+title: "Providing an image as pixel array"
+sidebar_label: "Providing an image as pixel array"
+sidebar_key: "net-ocr-ocrinput-image-by-pixel"
+sidebar_position: 10
+description: "Adding an image as an array of pixels to the Aspose.OCR for .NET recognition package."
+product: "ocr"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-ocr/Aspose.OCR-Documentation"
+source_path: "net/developer-reference/ocrinput/pixel/_index.md"
+source_commit: "302d738300e97eae6da3a5e607b09dd5685136e5"
+source_sha256: "f1773cdfac80b3259c213f21fa7e2a1d213ca263839b3bd74595315e590f67a8"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/ocr/net/ocrinput/image-by-pixel/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-ocr/Aspose.OCR-Documentation/302d738300e97eae6da3a5e607b09dd5685136e5/net/developer-reference/ocrinput/pixel/_index.md"
+source_snapshot_sha256: "feb9e21e1062869913a8dc524aca01d6e01f3cdce845fc53ccb6d5fefc9a9f40"
+---
+
+:::info
+Aspose.OCR for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+import "../_remote-markdown.css";
+
+Aspose.OCR allows you to [provide](/net/ocr/ocrinput/#adding-source-content) an image for recognition as an array of pixels. This can be useful when working with [unsupported](/net/ocr/supported-file-formats/) file formats or with raw bitmap data.
+
+Pixels are listed from left to right (by line), and each line is added to the array from top to bottom.
+
+![Color ordering](/net/ocr/images/91d2c3308d827af6-pixel-order.png)
+
+## Adding color image
+
+The color image is added as a flat byte array representing the amount of each color per pixel. The amount ranges from 0 to 255, where 0 means no that color and 255 is the maximum amount of that color. For example, 2x2 pixels color bitmap is represented as the following byte array in RGB color model:
+
+![RGB color array](/net/ocr/images/7fb7b299512589b0-pixel-order-rgb.png)
+
+Because the pixel array does not contain an image header, you must directly specify the image's width and height, as well as its color model.
+
+<div className="docs-owner-markdown-table">
+
+| Color model | Bytes per pixel | Pixel color order |
+| --------------------------- | :-------------: | ---------------------------------------------------------------- |
+| `Aspose.OCR.PixelType.RGB` | 3 | <ol>Red; Green; Blue</ol> |
+| `Aspose.OCR.PixelType.BGR` | 3 | <ol>Blue; Green; Red</ol> |
+| `Aspose.OCR.PixelType.RGBA` | 4 | <ol>Red; Green; Blue; Opacity</ol> |
+
+</div>
+
+### Example
+
+```csharp
+Aspose.OCR.OcrInput source = new Aspose.OCR.OcrInput(Aspose.OCR.InputType.SingleImage);
+using(Aspose.Imaging.RasterImage image = (RasterImage)Aspose.Imaging.Image.Load("source.png"))
+{
+	Color[] c = image.LoadPixels(image.Bounds);
+	byte[] pixels = new byte[c.Length*3];
+	int idx = 0;
+	for (int i = 0; i < c.Length*3; i += 3)
+	{
+		pixels[i] = c[idx].R;
+		pixels[i+1] = c[idx].G;
+		pixels[i+2] = c[idx].B;
+		idx++;
+	}
+	source.Add(pixels, image.Width, image.Height, Aspose.OCR.PixelType.RGB);
+}
+```
+
+## Adding grayscale image
+
+The image is provided as a flat byte array, where each byte represents the degree of pixel brightness (one byte per pixel). The number ranges from 0 to 255, where 0 means black and 255 means white.
+
+![Grayscale color array](/net/ocr/images/de465665fa0b331c-pixel-order-grayscale.png)
+
+Because the pixel array does not contain an image header, you must directly specify the image's width and height, as well as the grayscale (`Aspose.OCR.PixelType.BYTE`) color model.
+
+### Example
+
+```csharp
+Aspose.OCR.OcrInput source = new Aspose.OCR.OcrInput(Aspose.OCR.InputType.SingleImage);
+using(Aspose.Imaging.RasterImage image = (RasterImage)Aspose.Imaging.Image.Load("source.png"))
+{
+	Color[] c = image.LoadPixels(image.Bounds);
+	byte[] pixels = new byte[c.Length*3];
+	for (int i = 0; i < c.Length; i++)
+	{
+		pixels[i] = (byte)((c[i].R + c[i].G +c[i].B)/3);
+	}
+	source.Add(pixels, image.Width, image.Height, Aspose.OCR.PixelType.BYTE);
+}
+```
+
+## Adding image as Aspose.Drawing.Color array
+
+The image can be provided as a flat array of <a href="https://reference.aspose.com/drawing/net/system.drawing/color/" target="_blank" rel="nofollow noopener noreferrer">`Aspose.Drawing.Color`</a> objects.
+
+![Aspose.Drawing.Color array](/net/ocr/images/e5c7cfd3a54f5486-pixel-order-color.png)
+
+Because the pixel array does not contain an image header, you must directly specify the image's width and height.
+
+### Example
+
+```csharp
+Aspose.OCR.OcrInput source = new Aspose.OCR.OcrInput(Aspose.OCR.InputType.SingleImage);
+using(Aspose.Imaging.RasterImage image = (RasterImage)Aspose.Imaging.Image.Load("source.png"))
+{
+	Color[] c = image.LoadPixels(image.Bounds);
+	Aspose.Drawing.Color[] pixels = new Aspose.Drawing.Color[c.Length];
+	for (int i = 0; i < c.Length; i++)
+	{
+		pixels[i] = Aspose.Drawing.Color.FromArgb(c[i].R, c[i].G, c[i].B);
+	}
+	source.Add(pixels, image.Width, image.Height);
+}
+```

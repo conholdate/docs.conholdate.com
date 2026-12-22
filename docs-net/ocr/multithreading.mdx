@@ -1,0 +1,98 @@
+---
+title: "Multithreading support"
+sidebar_label: "Multithreading support"
+sidebar_key: "net-ocr-multithreading"
+sidebar_position: 30
+description: "Optimize the resource usage by limiting the number of threads used by Aspose.OCR for .NET recognition engine."
+product: "ocr"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-ocr/Aspose.OCR-Documentation"
+source_path: "net/developer-reference/performance-optimization/multithreading/_index.md"
+source_commit: "302d738300e97eae6da3a5e607b09dd5685136e5"
+source_sha256: "bafa01454042dba8c71f24ccfde13dcf644ffe32cfbb375b9ec651261420abc3"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/ocr/net/multithreading/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-ocr/Aspose.OCR-Documentation/302d738300e97eae6da3a5e607b09dd5685136e5/net/developer-reference/performance-optimization/multithreading/_index.md"
+source_snapshot_sha256: "62e5bbb8b90371129ec43658fb67198648678895b5351e77b6ca962b1505fc9d"
+---
+
+:::info
+Aspose.OCR for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+import "./_remote-markdown.css";
+
+Aspose.OCR for .NET allows you to limit the number of threads used by the recognition engine. Decreasing the number of threads may slow down the recognition speed, but will allow you to reserve some resources for other processes such as the parallel image processing, web server, database management system, or background data analysis.
+
+:::info
+Regardless of the setting, the number of threads cannot exceed the total number of CPU cores/threads.
+:::
+
+To set the number of threads, use `ThreadsCount` parameter of the [recognition settings](/net/ocr/settings/):
+
+<div className="docs-owner-markdown-table">
+
+| Value | Behavior |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| *Not set* | The OCR engine will use all CPU cores/threads. |
+| 0 | The OCR engine will use all CPU cores/threads. |
+| 1 | OCR will be performed on the application's main thread. |
+| *More than 1* | The OCR engine will use the number of threads provided, but not more than the total number of CPU cores/threads. Read [How it works](#how-it-works) for technical details. |
+
+</div>
+
+## How it works
+
+Multithreading works differently depending on the number of images in the [recognition batch](/net/ocr/ocrinput/).
+
+### Recognizing one image
+
+Applies to:
+
+- recognition of a single image;
+- recognition of a single-page PDF.
+
+Aspose.OCR for .NET will use the provided number of threads to recognize blocks of text found on the image/page in parallel.
+
+### Recognizing multiple files/pages
+
+Applies to:
+
+- recognition of several images;
+- recognition of multi-page PDF documents;
+- recognition of multi-page TIFF images;
+- recognition of DjVu files;
+- bulk recognition of all images in a folder;
+- bulk recognition of all images in a ZIP archive.
+
+Each image from the batch is processed in **one** separate thread. If more than one thread is specified in `ThreadsCount` parameter, images are recognized in parallel. The number of images processed simultaneously cannot exceed the value of `ThreadsCount` [recognition settings](/net/ocr/settings/) or the total number of CPU cores/threads (whichever is less). Image regions are always recognized one by one.
+
+:::info
+Since each image in a batch is recognized in one thread, the maximum number of threads used by the Aspose.OCR engine will not exceed the total number of images regardless of the `ThreadsCount` setting.
+:::
+
+## Example
+
+```csharp
+Aspose.OCR.AsposeOcr recognitionEngine = new Aspose.OCR.AsposeOcr();
+// Add images to OcrInput object
+Aspose.OCR.OcrInput input = new Aspose.OCR.OcrInput(Aspose.OCR.InputType.SingleImage);
+input.Add("source1.png");
+input.Add("source2.jpg");
+input.Add("source3.png");
+input.Add("source4.jpg");
+// Limit resource usage to 2 threads
+Aspose.OCR.RecognitionSettings recognitionSettings = new Aspose.OCR.RecognitionSettings();
+recognitionSettings.ThreadsCount = 2;
+// Recognize batch by 2 images in parallel
+Aspose.OCR.OcrOutput results = recognitionEngine.Recognize(input, recognitionSettings);
+foreach(Aspose.OCR.RecognitionResult result in results)
+{
+	Console.WriteLine(result.RecognitionText);
+}
+```
