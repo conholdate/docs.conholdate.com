@@ -1,0 +1,106 @@
+---
+title: "Using Aspose.Drawing in Azure Function"
+sidebar_label: "Using Aspose.Drawing in Azure Function"
+sidebar_key: "net-drawing-using-aspose-drawing-in-azure-function"
+sidebar_position: 40
+description: "Learn how to use Aspose.Drawing in Azure Function with C#."
+product: "drawing"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-drawing/Aspose.Drawing-Documentation"
+source_path: "net/developer-guide/using-aspose-drawing-in-azure-function/_index.md"
+source_commit: "8b01d5582701e6063eb82da77b44bb9ec74b9f12"
+source_sha256: "14c61ef2952eeb385d3ccb6a0e5e585638bff580998df6e189e2a2c8ba736132"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/drawing/net/using-aspose-drawing-in-azure-function/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-drawing/Aspose.Drawing-Documentation/8b01d5582701e6063eb82da77b44bb9ec74b9f12/net/developer-guide/using-aspose-drawing-in-azure-function/_index.md"
+source_snapshot_sha256: "1f27aa79e0659ba66ee5dd3025571e1f075fe7161531d2ad9519f341c6d485fb"
+---
+
+:::info
+Aspose.Drawing for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+Azure Functions allows you to quickly create a module to run on the cloud infrastructure.
+
+You can use Aspose.Drawing in your Azure Function to draw vector graphics, text, and generate resulting images as demonstrated in this tutorial.
+
+## 1. Create a C# function app project.
+
+Create an HTTP trigger function from **Azure Functions** project template as described in
+<a href="https://docs.microsoft.com/en-us/azure/azure-functions/functions-create-your-first-function-visual-studio#create-a-function-app-project" target="_blank" rel="nofollow noopener noreferrer">Quickstart: Create your first function in Azure using Visual Studio</a>.
+
+![Azure Function project settings](/net/drawing/images/e30104136b2410c4-functions-project-settings.png)
+
+## 2. Add the Aspose.Drawing package to project dependencies.
+
+![Installing Aspose.Drawing from NuGet](/net/drawing/images/5ac690a04da1be16-installation_1.png)
+
+## 3. Add image drawing code.
+
+Replace the main **Function1.cs** file with the following code that draws a gradient and returns the resulting image for an HTTP request:
+
+```csharp
+// C# code to draw vector graphics and text, and create image in your Azure Function to run on the cloud.
+// See https://docs.aspose.com/drawing/net/using-aspose-drawing-in-azure-function/ for complete details.
+
+using System.IO;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Azure.WebJobs;
+using Microsoft.Azure.WebJobs.Extensions.Http;
+using Microsoft.AspNetCore.Http;
+
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+
+namespace AzureFunctionApp1
+{
+    public static class Function1
+    {
+        [FunctionName("Function1")]
+        public static async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post", Route = null)] HttpRequest req, ExecutionContext context)
+        {
+            System.Drawing.AsposeDrawing.License license = new System.Drawing.AsposeDrawing.License();
+            license.SetLicense(Path.Combine(context.FunctionAppDirectory, "Aspose.Drawing.NET.lic"));
+
+            return new FileStreamResult(Draw(ImageFormat.Png), "image/png");
+        }
+
+        static Stream Draw(ImageFormat format)
+        {
+            Bitmap bitmap = new Bitmap(1000, 800, PixelFormat.Format32bppPArgb);
+            Graphics graphics = Graphics.FromImage(bitmap);
+
+            Brush brush = new LinearGradientBrush(new Point(0, 0), new Point(1000, 800), Color.Red, Color.Blue);
+            graphics.FillEllipse(brush, 100, 100, 800, 600);
+
+            MemoryStream result = new MemoryStream();
+            bitmap.Save(result, format);
+            result.Seek(0, SeekOrigin.Begin);
+            return result;
+        }
+    }
+}
+```
+
+## 4. Add an Aspose.Drawing license file.
+
+Copy your **Aspose.Drawing.NET.lic** file with Aspose.Drawing licensing information to the project directory, open this file properties from Solution Explorer and set **Copy to Output Directory** to **Copy always**.
+
+## 5. Publish the project to Azure.
+
+Publish your project to Azure as described in <a href="https://docs.microsoft.com/en-us/azure/azure-functions/functions-create-your-first-function-visual-studio#publish-the-project-to-azure" target="_blank" rel="nofollow noopener noreferrer">Quickstart: Create your first function in Azure using Visual Studio</a>.
+
+## 6. Test your function in Azure.
+
+In the address bar in the browser, append the string **/api/Function1** to the base URL and run the request (the full request will look like <a href="https://azurefunctionapp123456789.azurewebsites.net/api/Function1" target="_blank" rel="nofollow noopener noreferrer">https://azurefunctionapp123456789.azurewebsites.net/api/Function1</a>).
+
+The browser will display the drawing result:
+
+![Linear gradient drawn in Azure Function](/net/drawing/images/224de6f764cb38d1-linear-gradient-from-azure-function.png)

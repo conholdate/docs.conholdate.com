@@ -1,0 +1,320 @@
+---
+title: "Creating Lollipop Font drawing"
+sidebar_label: "Creating Lollipop Font drawing"
+sidebar_key: "net-drawing-showcases-lollipop-font"
+sidebar_position: 20
+description: "Creating Lollipop Font drawing with Aspose.Drawing .NET (C#) 2d graphic library"
+product: "drawing"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "aspose-drawing/Aspose.Drawing-Documentation"
+source_path: "net/showcases/lollipop-font/_index.md"
+source_commit: "8b01d5582701e6063eb82da77b44bb9ec74b9f12"
+source_sha256: "69d7280dd7848ec1ff9657a5b393c5deffedf2e3b8ea926235f1743a3b3985bc"
+vendor: "aspose"
+source_type: "remote-markdown"
+source_url: "https://docs.aspose.com/drawing/net/showcases/lollipop-font/"
+source_markdown_url: "https://raw.githubusercontent.com/aspose-drawing/Aspose.Drawing-Documentation/8b01d5582701e6063eb82da77b44bb9ec74b9f12/net/showcases/lollipop-font/_index.md"
+source_snapshot_sha256: "4f1ef7d89980dbd1ad695f1fd0b408e06b9e07110e76a12ebdfbf25772943f9a"
+---
+
+:::info
+Aspose.Drawing for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+## Creating Lollipop Font
+
+        
+Using the Aspose.Drawing 2D graphic library for .NET (C#), you can effortlessly create fascinating drawings. This graphic library provides the capability to work with various font families, styles, sizes, and colors, enabling the transformation of ordinary fonts into graphic art. It empowers you to manipulate graphic objects and create colored outlines around font characters.
+
+![Lollipop Font drawing](/net/drawing/images/7660da938956e587-sample_LollipopFont.png)
+
+Lollipop Font drawing
+
+        
+To demonstrate the capabilities of the graphic library, we will create a text drawing in a lollipop-inspired style. Beginning with the word "Lollipop" as our base text string, we will enhance it with vibrant outlines. To add intrigue to the font, we'll decorate the edges with circular white "nuts," each measuring 35 pixels in diameter. For a dynamic showcase video, we'll gradually reduce the nut size by 1 pixel during each consequent 20 frames. In each frame, we will render the word "Lollipop" on a black background, complete with a mirrored reflection to simulate a water reflection image effect. Finally, we will save each resulting image frame as a separate PNG file.
+
+```csharp
+private static readonly string word = "Lollipop";
+private static readonly Size frameSize = new(1920, 1080);
+
+for (int i = 0; i < (makeVideo ? frames : 1); ++i)
+{
+    nutDiameter = 35.0f - (i % 20);
+    Bitmap image1 = DrawWord(word);
+    Bitmap bitmap = DrawReflection(image1, frameSize.Width, frameSize.Height);
+
+    string fileName = string.Format("{0}/{1:d4}.png", outputDirectory, i + 1);
+    bitmap.Save(fileName);
+    Console.WriteLine(fileName);
+}
+```
+
+### Drawing word letters
+
+        
+Initially, generate a bitmap graphic with dimensions of `w x h`, where `w` corresponds to the width of the word's characteristics, and `h` is three times the font size's height. Enable high-quality smoothing mode and set a black background color. We will use the "Arial" font family and center the string alignment.
+
+```csharp
+private static Bitmap DrawWord(string word)
+{
+    int w = word.Length * fontSize;
+    int h = fontSize * 3;
+    int margin = 5;
+
+    Bitmap bitmap = new(w, h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+    Graphics graphics = Graphics.FromImage(bitmap);
+    graphics.SmoothingMode = SmoothingMode.HighQuality;
+
+    graphics.Clear(Color.Black);
+
+    FontFamily fontFamily = new("Arial");
+    StringFormat stringFormat = new()
+    {
+        Alignment = StringAlignment.Center,
+        LineAlignment = StringAlignment.Center
+    };
+//...
+}
+```
+
+        
+We utilize the <a href="https://reference.aspose.com/drawing/net/aspose.drawing.drawing2d/graphicspath/addstring/#addstring_2" target="_blank" rel="nofollow noopener noreferrer">GraphicsPath.AddString</a> method to incorporate the word into a graphics path. Following that, in the `VisitPoints` procedure, we generate a list of points that align with this path. For every fifth point along the path, we introduce a circle of "nuts" using the <a href="https://reference.aspose.com/drawing/net/aspose.drawing.drawing2d/graphicspath/addellipse/#addellipse" target="_blank" rel="nofollow noopener noreferrer">GraphicsPath.AddEllipse</a> method, but only if the distance between two nut points exceeds 12 pixels.
+
+```csharp
+Rectangle rectangle = new(0, fontSize, w, fontSize);
+
+GraphicsPath path = new();
+path.AddString(word, fontFamily, (int)FontStyle.Bold, fontSize, rectangle, stringFormat);
+
+GraphicsPath path2 = new();
+path2.AddString(word, fontFamily, (int)FontStyle.Bold, fontSize, rectangle, stringFormat);
+
+VisitPoints(path, path2, graphics, AddEllipseToPath);
+
+private static void VisitPoints(
+    GraphicsPath path,
+    GraphicsPath path2,
+    Graphics graphics,
+    Action<RectangleF, Graphics, GraphicsPath> handler)
+{
+    PointF[] points = path.PathPoints;
+    PointF prev = new(0, 0);
+    float diameter = nutDiameter;
+    for (int i = 0; i < path.PointCount; ++i)
+    {
+        PointF point = points[i];
+        if (i % 5 == 0 && Distance(point, prev) > 12)
+        {
+            RectangleF rectangle = new(
+                point.X - diameter / 2,
+                point.Y - diameter / 2,
+                diameter,
+                diameter);
+            handler(rectangle, graphics, path2);
+        }
+        prev = point;
+    }
+}
+
+private static void AddEllipseToPath(RectangleF rectangle, Graphics graphics, GraphicsPath path)
+{
+    path.AddEllipse(rectangle);
+}
+```
+
+### Selecting lollipop colors
+
+        
+Next, we'll assemble a palette of 30 colors for our lollipop-style drawing. This entails creating two sets of colors: the first set is for background colors, and the second set comprises the basic palette colors. By blending these two sets, we'll obtain our lollipop colors.
+
+        
+For the initial 30 background colors, we'll take a two-part approach. The first 15 colors will be randomly selected from the RGB color space, while the next 15 will be calculated as complementary colors to the first part. Subsequently, we'll select 30 palette colors for the second color set. These colors will be evenly distributed, with the starting point chosen randomly from a predefined palette image file "palette.png". The selection of each specific color will be accomplished using the <a href="https://reference.aspose.com/drawing/net/aspose.drawing/color/fromargb/#fromargb_2" target="_blank" rel="nofollow noopener noreferrer">Color.FromArgb</a> method.
+
+        
+To derive our final lollipop colors, we'll blend palette colors with background colors according to the following scheme. The 30 colors will be divided into intervals of 4, with palette colors mixed with background colors in proportions of 70%, 40%, 20%, and 10%, respectively. This pattern will repeat within each interval.
+
+```csharp
+Random r = new(seed);
+int half = 15; // of pen amount
+List<Color> colors = GetColors(half, r);
+
+private static List<Color> GetColors(int half, Random r)
+{
+    int start = 0;
+    int range = 255;
+    List<Color> colors = new();
+
+    int count = half * 2;
+    for (int i = 0; i < count; ++i)
+    {
+        Color c;
+        if (i < half)
+        {
+            c = Color.FromArgb(start + r.Next(range), start + r.Next(range), start + r.Next(range));
+            colors.Add(c);
+        }
+        else
+        {
+            Color o = colors[i % half];
+            c = Color.FromArgb(255 - o.R, 255 - o.G, 255 - o.B);
+            colors.Add(c);
+        }
+    }
+
+    List<Color> palette = new();
+    Bitmap image1 = new(Path.Combine(inputDirectory, "palette.png"));
+    int w = image1.Width;
+    int index = r.Next(w);
+    int step = w / count;
+
+    for (int i = 0; i < count; ++i)
+    {
+        index += step;
+        index %= w - 1;
+        Color c = image1.GetPixel(index, 0);
+        palette.Add(c);
+    }
+
+    List<Color> result = new();
+    int interval = 4;
+    for (int i = 0; i < count; ++i)
+    {
+        Color c;
+        if (i % interval == 0)
+        {
+            c = Blend(palette[i], colors[i], 0.7);
+        }
+        else if (i % interval == 1)
+        {
+            c = Blend(palette[i], colors[i], 0.4);
+        }
+        else if (i % interval == 2)
+        {
+            c = Blend(palette[i], colors[i], 0.2);
+        }
+        else
+        {
+            c = Blend(palette[i], colors[i], 0.1);
+        }
+        result.Add(c);
+    }
+
+    return result;
+}
+
+private static Color Blend(Color color, Color backColor, double amount)
+{
+    byte r = (byte)(color.R * amount + backColor.R * (1 - amount));
+    byte g = (byte)(color.G * amount + backColor.G * (1 - amount));
+    byte b = (byte)(color.B * amount + backColor.B * (1 - amount));
+    return Color.FromArgb(r, g, b);
+}
+```
+
+The base rainbow palette image file used for color generation:
+
+![Color palette for drawing](/net/drawing/images/44b460cf802113c9-palette640.png)
+
+Color palette
+
+The resulting 30 lollipop colors are derived from the rainbow palette but are partially blended with random background colors at intervals of every 4 colors:
+
+![Lollipop colors drawing fragment](/net/drawing/images/3d26478366f6161b-Lollipop-colors.webp)
+
+Fragment of lollipop 30 colors drawing
+
+        
+After selecting the lollipop colors, we'll proceed to draw the path using the <a href="https://reference.aspose.com/drawing/net/aspose.drawing/graphics/drawpath/" target="_blank" rel="nofollow noopener noreferrer">DrawPath</a> method, employing a <a href="https://reference.aspose.com/drawing/net/aspose.drawing/pen/pen/#constructor_3" target="_blank" rel="nofollow noopener noreferrer">Pen</a> tool with gradually decreasing line width, starting from the widest stroke. To complete the image, we'll fill the letters of the word with a vertical color gradient transitioning from white to gray. We'll also add white circular "nuts" and crop the resulting bitmap using the widest stroke.
+
+```csharp
+int doubleStroke = 3 * 2; // the double width of stroke is increment of real pen width
+Pen widest = new(colors[0], half * 2 * doubleStroke);
+
+for (int i = 0; i < half * 2; ++i)
+{
+    Color c = colors[i];
+    Pen pen = new(c, (half * 2 - i) * doubleStroke)
+    {
+        LineJoin = LineJoin.Round
+    };
+
+    if (i == 0)
+    {
+        widest = pen;
+    }
+
+    graphics.DrawPath(pen, path2);
+}
+
+LinearGradientBrush brush = new(
+    rectangle,
+    Color.White,
+    Color.Gray,
+    LinearGradientMode.Vertical);
+graphics.FillPath(brush, path);
+
+VisitPoints(path, path, graphics, DrawAndFillEllipse);
+
+path2.Widen(widest);
+bitmap = Crop(bitmap, path2, margin);
+
+return bitmap;
+```
+
+### Drawing word reflection
+
+        
+The reflection image effect enhances the visual attractiveness of the drawing. To simulate an image mirroring effect, we generate a new bitmap graphic with high-quality smoothing and interpolation modes enabled. Subsequently, we draw two lollipop word images using the <a href="https://reference.aspose.com/drawing/net/system.drawing/graphics/drawimage/#drawimage_20" target="_blank" rel="nofollow noopener noreferrer">Graphics.DrawImage</a> method. The first image is positioned above the horizon line, while the second one is positioned below it and is vertically inverted with its height reduced by half. The lower image is further shaded by applying the <a href="https://reference.aspose.com/drawing/net/system.drawing/graphics/fillrectangle/#fillrectangle_1" target="_blank" rel="nofollow noopener noreferrer">Graphics.FillRectangle</a> method, which applies a linear gradient transparency effect, transitioning vertically from a level of 150 to the maximum black level of 255.
+
+```csharp
+public static Bitmap DrawReflection(Bitmap image1, int w, int h)
+{
+    Bitmap bitmap = new(w, h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+    Graphics graphics = Graphics.FromImage(bitmap);
+    graphics.SmoothingMode = SmoothingMode.HighQuality;
+    graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+    graphics.Clear(Color.Black);
+
+    float bw = image1.Width;
+    float bh = image1.Height;
+
+    graphics.DrawImage(image1, new RectangleF(
+        w / 2 - bw / 2,
+        horizon - bh,
+        bw,
+        bh));
+
+    graphics.DrawImage(image1, new RectangleF(
+        w / 2 - bw / 2,
+        horizon + bh / 2,
+        bw,
+        -bh / 2));
+
+    RectangleF rectangle = new(
+        w / 2 - bw / 2,
+        horizon,
+        bw,
+        bh / 2);
+
+    LinearGradientBrush brush = new(
+        rectangle,
+        Color.FromArgb(150, 0, 0, 0),
+        Color.FromArgb(255, 0, 0, 0),
+        LinearGradientMode.Vertical);
+    graphics.FillRectangle(brush, rectangle);
+
+    return bitmap;
+}
+```
+
+### Lollipop font showcase video
+
+<a href="https://www.youtube.com/watch?v=wLFASipfdRM" target="_blank" rel="nofollow noopener noreferrer">Watch the drawing demonstration</a>
+
+### Source code
+
+Please find the complete C# source code example in the Aspose.Drawing Github repository: <a href="https://github.com/aspose-drawing/Aspose.Drawing-for-.NET/blob/master/Examples/Showcases/Showcases/LollipopFont.cs" target="_blank" rel="nofollow noopener noreferrer">LollipopFont.cs</a>
