@@ -11,6 +11,7 @@ const ocrNetChapters = require("./sidebars-ocr-net-chapters.json");
 const fontNetChapters = require("./sidebars-font-net-chapters.json");
 const pubNetChapters = require("./sidebars-pub-net-chapters.json");
 const drawingNetChapters = require("./sidebars-drawing-net-chapters.json");
+const pageNetChapters = require("./sidebars-page-net-chapters.json");
 const noteJavaChapters = require("./sidebars-note-java-chapters.json");
 const ocrJavaChapters = require("./sidebars-ocr-java-chapters.json");
 const fontJavaChapters = require("./sidebars-font-java-chapters.json");
@@ -72,7 +73,7 @@ const config = {
         routeBasePath: "net",
         sidebarPath: require.resolve("./sidebars-net.js"),
         sidebarItemsGenerator: createChapterSidebar(
-          {cells: cellsChapters.net, email: emailChapters.net, words: wordsChapters.net, note: noteNetChapters, ocr: ocrNetChapters, font: fontNetChapters, pub: pubNetChapters, drawing: drawingNetChapters}
+          {cells: cellsChapters.net, email: emailChapters.net, words: wordsChapters.net, note: noteNetChapters, ocr: ocrNetChapters, font: fontNetChapters, pub: pubNetChapters, drawing: drawingNetChapters, page: pageNetChapters}
         ),
         lastVersion: "current",
         versions: {

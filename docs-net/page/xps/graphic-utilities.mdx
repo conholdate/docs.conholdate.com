@@ -1,0 +1,152 @@
+---
+title: "Using XPS graphic utilities | .NET"
+sidebar_label: "Using XPS graphic utilities | .NET"
+sidebar_key: "net-page-xps-graphic-utilities"
+sidebar_position: 100
+description: ""
+product: "page"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/page/net"
+source_path: "page/net/xps/graphic-utilities.html"
+source_commit: ""
+source_sha256: "fda304ec747a3b6a6b934c5854a0b2761f35c1bb3c5f6f34eb01aac77e48ecb0"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/page/net/xps/graphic-utilities/"
+source_snapshot_sha256: "973d6426fad5134417c8e45ce72d78462b3d7cf8d64e362797eb27c6fb945f04"
+---
+
+:::info
+Aspose.Page for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+## How to **easily** produce simple shapes in XPS {#how-to-easily-produce-simple-shapes-in-xps}
+
+The XPS specification defines graphic primitive elements that can be used to compose any complex shapes. Aspose.Page for .NET provides classes encapsulating these elements. However, using them may be a little tedious when you need to produce even relatively simple shapes, such as a circular sector or a segment, or a regular n-gon inscribed in or circumscribed around a circle. Even drawing a circle or an ellipse is not as simple as it could and probably should be. That is why Aspose.Page additionally provides a set of utility methods that will most likely save your time when performing such tasks.
+
+In the following example, we use all available shape utilities. Notice that all of them return an object of <a href="https://reference.aspose.com/page/net/aspose.page.xps.xpsmodel/xpspathgeometry/" target="_blank" rel="nofollow noopener noreferrer">XpsPathGeometry</a>, which can then be used to construct <a href="https://reference.aspose.com/page/net/aspose.page.xps.xpsmodel/xpspath/" target="_blank" rel="nofollow noopener noreferrer">XPS paths</a>. And for these paths, you can specify appearance properties - brushes, stroke pattern, opacity, etc.
+
+```java
+// Using shape utilities for adding shapes to XPS document.
+
+string outputFileName = "UseShapeUtilsXPS_out.xps";
+
+// Create new XPS Document
+using (XpsDocument doc = new XpsDocument())
+{
+    // Set first page's size.
+    doc.Page.Width = 650f;
+    doc.Page.Height = 240f;
+
+    // Draw a circle with center (120, 120) and radius 100.
+    XpsPath path = doc.CreatePath(doc.Utils.CreateCircle(new PointF(120f, 120f), 100f));
+    path.Fill = doc.CreateSolidColorBrush(Color.Green);
+    doc.Add(path);
+
+    // Inscribe a regular pentagon in the circle.
+    path = doc.CreatePath(doc.Utils.CreateRegularInscribedNGon(5, new PointF(120f, 120f), 100f));
+    path.Fill = doc.CreateSolidColorBrush(Color.Red);
+    doc.Add(path);
+
+    // Circumscribe a regular hexagon around the circle.
+    path = doc.CreatePath(doc.Utils.CreateRegularCircumscribedNGon(6, new PointF(120f, 120f), 100f));
+    path.Stroke = doc.CreateSolidColorBrush(Color.Magenta);
+    path.StrokeThickness = 3f;
+    doc.Add(path);
+
+    // Draw a sector of the circle centered at (340, 120), starting at -45 degrees and ending at +45 degrees.
+    path = doc.CreatePath(doc.Utils.CreatePieSlice(new PointF(340f, 120f), 100f, -45f, 45f));
+    path.Stroke = doc.CreateSolidColorBrush(Color.Red);
+    path.StrokeThickness = 5f;
+    doc.Add(path);
+
+    // Draw a segment of the circle centered at (340, 120), starting at -45 degrees and ending at +45 degrees.
+    path = doc.CreatePath(doc.Utils.CreateCircularSegment(new PointF(340f, 120f), 100f, -45f, 45f));
+    path.Fill = doc.CreateSolidColorBrush(Color.Black);
+    doc.Add(path);
+
+    // Draw a rectangle with the top left vertex (530, 20), width 100 units and height 200 units.
+    path = doc.CreatePath(doc.Utils.CreateRectangle(new RectangleF(530f, 20f, 100f, 200f)));
+    path.Stroke = doc.CreateSolidColorBrush(Color.Red);
+    doc.Add(path);
+
+    // Draw an ellipse with center (580, 120) and radii 50 and 100.
+    path = doc.CreatePath(doc.Utils.CreateEllipse(new PointF(580f, 120f), 50f, 100f));
+    path.Fill = doc.CreateSolidColorBrush(Color.Yellow);
+    doc.Add(path);
+
+    doc.Save(OutputDir + outputFileName);
+}
+```
+
+<a href="https://gist.github.com/aspose-com-gists/515dd8a2157e94be1d82c20a5e6f96f4#file-example-useshapeutilitiesxps-cs" target="_blank" rel="nofollow noopener noreferrer">Example-UseShapeUtilitiesXPS.cs</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+We begin with a new XPS document, adjusting then the size of the first page. The first shape we place on the page is a circle (specified by its center and radius) filled with solid green. Next, we inscribe an unfilled red regular pentagon in that circle. Then comes a circumscribed regular hexagon stroked with magenta.
+
+To the right, we first draw a red circular sector (or a "pie slice") between -45 and +45 degrees, and then a black circular segment with the same parameters over the sector.
+
+The last part of the drawing consists of a red rectangle (specified by the top left vertex and dimensions) and a yellow ellipse (specified by the center and radii), inscribed in the rectangle. Here, we control the inscription "by hand".
+
+Here is what we are supposed to see in the saved XPS file:
+
+![XPS shapes utilities](/net/page/images/8b363ed31c87ae84-xps-utils-1.png)
+
+## How to **easily** add an image on an XPS page {#how-to-easily-add-an-image-on-an-xps-page}
+
+With primitives defined by the XPS specification, adding an image on a page consists of two steps:
+
+- Adding a rectangular path that you want to fill with the image;
+- Setting an image brush for the path, where you need to specify a view box and a viewport. Generally, you will need to know the resolution and the size in pixels of your image to accurately provide the former two parameters.
+
+But happily, there is a convenient method among XPS graphic utilities of the Aspose.Page API for .NET that can do all (almost) the job for you. It also offers you various fit modes. Let's look at the example below:
+
+```java
+// Using image utilities for adding images to XPS document.
+
+string outputFileName = "UseImageUtilsXPS_out.xps";
+
+// Create new XPS Document
+using (XpsDocument doc = new XpsDocument())
+{
+    // Set first page's size.
+    doc.Page.Width = 540f;
+    doc.Page.Height = 220f;
+
+    // Draw the image box.
+    RectangleF imageBox = new RectangleF(10f, 10f, 200f, 200f);
+    XpsPath path = doc.AddPath(doc.Utils.CreateRectangle(imageBox));
+    path.Stroke = doc.CreateSolidColorBrush(Color.Black);
+    // Add an image to fit width.
+    path = doc.Utils.CreateImage(DataDir + "R08LN_NN.jpg", imageBox, ImageMode.FitToWidth);
+    // Prevent tiling.
+    ((XpsImageBrush)path.Fill).TileMode = XpsTileMode.None;
+    doc.Add(path);
+
+    // Add an image to fit width.
+    doc.Add(doc.Utils.CreateImage(DataDir + "R08LN_NN.jpg", new RectangleF(220f, 10f, 200f, 100f), ImageMode.FitToHeight));
+
+    // Add an image to fit width.
+    doc.Add(doc.Utils.CreateImage(DataDir + "R08LN_NN.jpg", new RectangleF(430f, 10f, 100f, 200f), ImageMode.FitToBox));
+
+    // Save resultant XPS document 
+    doc.Save(OutputDir + outputFileName);
+}
+```
+
+<a href="https://gist.github.com/aspose-com-gists/515dd8a2157e94be1d82c20a5e6f96f4#file-example-useimageutilitiesxps-cs" target="_blank" rel="nofollow noopener noreferrer">Example-UseImageUtilitiesXPS.cs</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+Again, we start with a new XPS document and adjust the size of the first page. It is worth noting at this point that by default your image being used as a brush will tile across the rectangular area in the same way as if it was used in <a href="https://reference.aspose.com/page/net/aspose.page.xps.xpsmodel/xpstilemode/" target="_blank" rel="nofollow noopener noreferrer">XpsTileMode.Tile</a> mode. However, in the first part of the example, we demonstrate how to prevent this tiling.
+
+So, we first want the image to appear at (10, 10) and to fit the width of the rectangular box that is 200 units wide and 200 units high. To see the result clearer, we first draw the box itself. Next, we create the image (note that it is actually a filled path). Finally, after getting the path's fill and casting it to <a href="https://reference.aspose.com/page/net/aspose.page.xps.xpsmodel/xpsimagebrush/" target="_blank" rel="nofollow noopener noreferrer">XpsImageBrush</a>, we set the `TileMode` property to `XpsTileMode.None`.
+
+To the right, we place the same image and make it fit the height of the image box. Note the tiling.
+
+Finally, we place the same image to the right again and make it fit both the height and width of the image box, which distorts the image.
+
+And here is the result in the saved XPS file:
+
+![XPS image utilities](/net/page/images/ec9dbe10b8cbc207-xps-utils-2.png)

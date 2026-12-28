@@ -1,0 +1,320 @@
+---
+title: "Docker and serverless | Aspose.Page for .NET"
+sidebar_label: "Docker and serverless | Aspose.Page for .NET"
+sidebar_key: "net-page-docker-and-serverless"
+sidebar_position: 100
+description: ""
+product: "page"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/page/net"
+source_path: "page/net/docker-and-serverless.html"
+source_commit: ""
+source_sha256: "552406ea06611ed1f4a367a9f8df3a99753167bd837b96ca85e989b08e6d72a7"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/page/net/docker-and-serverless/"
+source_snapshot_sha256: "5784d8594967a9ae03d674c7a816de30c66e9024f3e414479d356f47adfdb54c"
+---
+
+:::info
+Aspose.Page for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+import "./_remote-markdown.css";
+
+## Start here: use the right package {#start-here-use-the-right-package}
+
+Choose the package that matches the operating system on which your application runs.
+
+<div className="docs-owner-markdown-table">
+<table>
+<thead>
+<tr>
+<th>
+
+Package
+
+</th>
+<th>
+
+Graphics backend
+
+</th>
+<th>
+
+Linux containers
+
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+
+`Aspose.Page`
+
+</td>
+<td>
+
+`System.Drawing.Common`
+
+</td>
+<td>
+
+No - Windows only on .NET 7 and later
+
+</td>
+</tr>
+<tr>
+<td>
+
+**`Aspose.Page.Drawing`**
+
+</td>
+<td>
+
+`Aspose.Drawing` (managed)
+
+</td>
+<td>
+
+**Yes**
+
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+`System.Drawing.Common` is supported only on Windows starting with .NET 7. Because the main `Aspose.Page` package depends on it, use `Aspose.Page.Drawing` in Linux containers and serverless Linux environments. `Aspose.Page.Drawing` provides the same API with a managed graphics backend and targets .NET Standard 2.0 and .NET 7.0, which also covers .NET 8 and later.
+
+See [Installation](/net/page/installation/) for the package setup used on each platform.
+
+```java
+dotnet add package Aspose.Page.Drawing
+```
+
+Your `using` statements and conversion code remain unchanged. Install only one of the two packages.
+
+## Docker {#docker}
+
+### Migrating from a native converter {#migrating-from-a-native-converter}
+
+The following starting image installs a native converter and its font package:
+
+```java
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ghostscript \
+      fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "MyApp.dll"]
+```
+
+When the application uses `Aspose.Page.Drawing`, the native converter binary is not required in the image.
+
+### Dockerfile {#dockerfile}
+
+Install `fontconfig` and the font files required by your documents:
+
+```java
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      fontconfig \
+      fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "MyApp.dll"]
+```
+
+### Configure fonts {#configure-fonts}
+
+A working font configuration is always required. The managed `Aspose.Drawing` backend initializes font handling regardless of what is inside the document, so install `fontconfig` even when every font is embedded in the input file.
+
+Font files are required only when a document references system fonts by name:
+
+- **Fonts embedded in the document:** no additional font files are needed because the glyphs are in the document.
+- **Fonts referenced by name:** the named font must be available in the container. If it is missing, a substitute is used and conversion can still succeed, but the typography can differ from the source.
+
+Aspose.Page embeds **Liberation Serif** as a fallback. Consequently, a missing font normally changes the rendered typography instead of causing a missing-font exception. For arbitrary third-party documents, install a practical set of fonts:
+
+```java
+RUN apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation
+```
+
+Liberation Sans and Liberation Mono are metric-compatible substitutes for Arial and Courier New. If you supply specific font files with the application, configure <a href="https://reference.aspose.com/page/net/aspose.page.eps.device/pdfsaveoptions/" target="_blank" rel="nofollow noopener noreferrer">PdfSaveOptions</a> through <a href="https://reference.aspose.com/page/net/aspose.page/saveoptions/additionalfontsfolders/" target="_blank" rel="nofollow noopener noreferrer">AdditionalFontsFolders</a>:
+
+```java
+var options = new PdfSaveOptions(true)
+{
+    AdditionalFontsFolders = new[] { "/app/fonts" }
+};
+```
+
+The operating system's standard font folders are searched in addition to the folders you specify.
+
+### Diagnose font substitutions and conversion errors {#diagnose-font-substitutions-and-conversion-errors}
+
+Load the input with <a href="https://reference.aspose.com/page/net/aspose.page.eps/psdocument/" target="_blank" rel="nofollow noopener noreferrer">PsDocument</a> and call <a href="https://reference.aspose.com/page/net/aspose.page.eps/psdocument/saveaspdf/" target="_blank" rel="nofollow noopener noreferrer">SaveAsPdf</a> with `PdfSaveOptions` to collect recoverable conversion errors. The API spells <a href="https://reference.aspose.com/page/net/aspose.page/saveoptions/supresserrors/" target="_blank" rel="nofollow noopener noreferrer">SupressErrors</a> with one `p`. When it is `true`, suppressed conversion errors are available through <a href="https://reference.aspose.com/page/net/aspose.page/saveoptions/exceptions/" target="_blank" rel="nofollow noopener noreferrer">Exceptions</a>:
+
+```java
+var document = new PsDocument("input.ps");
+var options = new PdfSaveOptions(true);
+
+document.SaveAsPdf("output.pdf", options);
+
+foreach (Exception ex in options.Exceptions)
+{
+    Console.WriteLine($"Conversion notice: {ex.Message}");
+}
+```
+
+During local diagnosis, enable <a href="https://reference.aspose.com/page/net/aspose.page/saveoptions/debug/" target="_blank" rel="nofollow noopener noreferrer">Debug</a> to write conversion diagnostics to standard output:
+
+```java
+options.Debug = true;
+```
+
+The API reference documents the error collection and debug channels but does not identify a dedicated font-substitution event. When validating a deployment, enable both channels, convert a file that references an unavailable font, record the diagnostics produced by your library version, and compare the PDF with a known-good render. Do not use a successful conversion or a non-empty output file as proof that the intended fonts were used.
+
+### Compare container images {#compare-container-images}
+
+Save the two Dockerfiles shown above as `Dockerfile.native` and `Dockerfile.managed`, then build both with your own application and base image:
+
+```java
+docker build -t myapp:native  -f Dockerfile.native .
+docker build -t myapp:managed -f Dockerfile.managed .
+docker images | grep myapp
+```
+
+To inspect the packages installed in each Debian-based image:
+
+```java
+docker run --rm myapp:native  dpkg -l | wc -l
+docker run --rm myapp:managed dpkg -l | wc -l
+```
+
+## AWS Lambda {#aws-lambda}
+
+`Aspose.Page.Drawing` is deployed as part of the .NET Lambda package, so the function does not require a native converter layer. The following conversion method assumes that the handler has downloaded its input to Lambda's writable `/tmp` directory. It creates an <a href="https://reference.aspose.com/page/net/aspose.page/license/" target="_blank" rel="nofollow noopener noreferrer">Aspose.Page license</a> and calls <a href="https://reference.aspose.com/page/net/aspose.page/license/setlicense/" target="_blank" rel="nofollow noopener noreferrer">SetLicense</a> once when the function class is initialized, then converts with file paths:
+
+```java
+using System;
+using Amazon.Lambda.Core;
+using Aspose.Page.EPS;
+using Aspose.Page.EPS.Device;
+
+public class Function
+{
+    static Function()
+    {
+        var license = new Aspose.Page.License();
+        license.SetLicense("Aspose.Page.NET.lic");
+    }
+
+    private static string ConvertDocument(string inputPath, ILambdaLogger logger)
+    {
+        var outputPath = "/tmp/output.pdf";
+        var document = new PsDocument(inputPath);
+
+        // Suppress minor errors and collect them instead.
+        var options = new PdfSaveOptions(true);
+        document.SaveAsPdf(outputPath, options);
+
+        foreach (Exception ex in options.Exceptions)
+        {
+            logger.LogWarning(ex.Message);
+        }
+
+        return outputPath;
+    }
+}
+```
+
+Ship any required font files in the deployment package and set `AdditionalFontsFolders` to their extracted path, or use a container image in which you control the font packages. Conversion is CPU-bound and memory use depends on page complexity. Because Lambda assigns CPU in proportion to memory, test several memory settings with representative documents.
+
+## Azure Functions {#azure-functions}
+
+Native packages cannot be installed on the Azure Functions Consumption plan: there is no elevated package-installation step or persistent host to prepare. A managed NuGet package is deployed with the function and does not require a native converter installation.
+
+The .NET API supports both the <a href="https://reference.aspose.com/page/net/aspose.page.eps/psdocument/" target="_blank" rel="nofollow noopener noreferrer">stream constructor</a> for `PsDocument` and the stream overload of `SaveAsPdf`, so an HTTP-triggered function can convert the request body without an intermediate file:
+
+```java
+using System;
+using System.IO;
+using System.Net;
+using System.Threading.Tasks;
+using Aspose.Page.EPS;
+using Aspose.Page.EPS.Device;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.Logging;
+
+public class ConvertFunction
+{
+    private readonly ILogger<ConvertFunction> _logger;
+
+    public ConvertFunction(ILogger<ConvertFunction> logger) => _logger = logger;
+
+    [Function("ConvertPostScript")]
+    public async Task<HttpResponseData> Run(
+        [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req)
+    {
+        using var input = new MemoryStream();
+        await req.Body.CopyToAsync(input);
+        input.Position = 0;
+
+        var document = new PsDocument(input);
+
+        // Suppress minor errors and collect them instead.
+        var options = new PdfSaveOptions(true);
+
+        using var output = new MemoryStream();
+        document.SaveAsPdf(output, options);
+
+        foreach (Exception ex in options.Exceptions)
+        {
+            _logger.LogWarning("Conversion notice: {Message}", ex.Message);
+        }
+
+        var response = req.CreateResponse(HttpStatusCode.OK);
+        response.Headers.Add("Content-Type", "application/pdf");
+        output.Position = 0;
+        await output.CopyToAsync(response.Body);
+        return response;
+    }
+}
+```
+
+On the Consumption plan, ship required font files with the function and point `AdditionalFontsFolders` to them because operating-system font packages cannot be installed.
+
+## Licensing {#licensing}
+
+Review the deployment and distribution terms in [Licensing and Subscription](/net/page/licensing/).
+
+## Checklist for containerized conversion {#checklist-for-containerized-conversion}
+
+- [ ] &#x20;Use `Aspose.Page.Drawing` on Linux instead of `Aspose.Page`.
+- [ ] &#x20;Install `fontconfig` unconditionally in Linux images.
+- [ ] &#x20;Determine whether the input documents embed fonts or reference them by name, and install the required font files.
+- [ ] &#x20;Enable `SupressErrors` and log every entry in `options.Exceptions`.
+- [ ] &#x20;Test missing-font behavior with `Debug` enabled and preserve the diagnostic channel used by your library version.
+- [ ] &#x20;Use a writable temporary path such as `/tmp` on Lambda.
+- [ ] &#x20;Apply the license once at startup instead of once per request.
+- [ ] &#x20;Test the memory limit with the largest representative document.
+- [ ] &#x20;Visually compare output against a known-good render.
+
+Font substitution can produce a valid PDF with typography that differs from the source, so visual validation is an essential deployment check.

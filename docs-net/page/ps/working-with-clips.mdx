@@ -1,0 +1,213 @@
+---
+title: "Working with Clips in PostScript | .NET"
+sidebar_label: "Working with Clips in PostScript | .NET"
+sidebar_key: "net-page-ps-working-with-clips"
+sidebar_position: 100
+description: ""
+product: "page"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/page/net"
+source_path: "page/net/ps/working-with-clips.html"
+source_commit: ""
+source_sha256: "5ff3d5da035edddb8b02057406704372553648fa379cd502194a515673885de8"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/page/net/ps/working-with-clips/"
+source_snapshot_sha256: "8b8bb96ff7536ddf0cfb3e0156427100cfd23e7494b4c439528dd276ce6ceb86"
+---
+
+:::info
+Aspose.Page for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+## Add Clip in PS Document {#add-clip-in-ps-document}
+
+A clip in a PS document is a path that bounds the content of the current graphics state that will be shown in the PS viewer or editor. The content that is left beyond the bounds will be cut off.
+
+A clipping path in .NET can be assigned in three ways:
+
+- by **System.Drawing.Drawing2D.GraphicsPath** that can contain any closed shapes;
+- by text outline;
+- by 1 bpp (bits per pixel) 2-color image as a stencil mask;
+
+At this moment Aspose.Page for .NET library offers the first and the second ways of clipping. In the example below we obtain a circle **System.Drawing.Drawing2D.GraphicsPath** from a rectangle as a clipping path and cut off a blue-filled rectangle in the same graphics state.
+
+In order to add a clip to the new <a href="https://reference.aspose.com/page/net/aspose.page.eps/psdocument/" target="_blank" rel="nofollow noopener noreferrer">PsDocument</a> with Aspose.Page for .NET library in this example we do the following steps:
+
+1. Create an output stream for the resulting PS file.
+2. Create the <a href="https://reference.aspose.com/page/net/aspose.page.eps.device/pssaveoptions/" target="_blank" rel="nofollow noopener noreferrer">PsSaveOptions</a> object with default options.
+3. Create a 1-paged PsDocument with an already created output stream and save options.
+4. Create a new graphics state.
+5. Create a circle **System.Drawing.Drawing2D.GraphicsPath** from the rectangle.
+6. Set a clip with this path.
+7. Set a paint to the current graphics state of PsDocument.
+8. Fill the rectangle path with the current paint.
+9. Exit from the current graphics state to upper level one.
+10. Translate to the place of the filled rectangle.
+11. Stroke with a dashed line the bounds of the same rectangle above the filled one to show the bounds of the clipped filled rectangle.
+12. Close the page.
+13. Save the document.
+
+```java
+// Demonstrates clipping by shape and clipping by text in PS document.
+
+string outputFileName = "ApplyClipByShape_outPS.ps";
+
+//Create save options with A4 size
+PsSaveOptions options = new PsSaveOptions();
+
+// Create new 1-paged PS Document
+PsDocument document = new PsDocument(OutputDir + outputFileName, options, false);
+
+//Create graphics path from the rectangle
+GraphicsPath rectanglePath = new GraphicsPath();
+rectanglePath.AddRectangle(new RectangleF(0, 0, 300, 200));
+
+////////////////////////////////////// Clipping by shape //////////////////////////////////////////////////////////////////////
+
+//Save graphics state in order to return back to this state after transformation
+document.WriteGraphicsSave();
+
+//Displace current graphics state on 100 points to the right and 100 points to the bottom.
+document.Translate(100, 100);
+
+//Create graphics path from the circle
+GraphicsPath circlePath = new GraphicsPath();
+circlePath.AddEllipse(new RectangleF(50, 0, 200, 200));
+
+//Add clipping by circle to the current graphics state
+document.Clip(circlePath);
+
+//Set paint in the current graphics state
+document.SetPaint(new SolidBrush(Color.Blue));
+
+//Fill the rectangle in the current graphics state (with clipping)
+document.Fill(rectanglePath);
+
+//Restore graphics state to the previus (upper) level
+document.WriteGraphicsRestore();
+
+//Displace upper level graphics state on 100 points to the right and 100 points to the bottom.
+document.Translate(100, 100);
+
+Pen pen = new Pen(new SolidBrush(Color.Blue), 2);
+pen.DashStyle = DashStyle.Dash;
+
+document.SetStroke(pen);
+
+//Draw the rectangle in the current graphics state (has no clipping) above clipped rectangle
+document.Draw(rectanglePath);
+
+//Close current page
+document.ClosePage();
+
+//Save the document
+document.Save();
+```
+
+<a href="https://gist.github.com/aspose-com-gists/cab66a968f4ec25cdd2c11e01949b4b4#file-example-applyclipbyshapeps-cs" target="_blank" rel="nofollow noopener noreferrer">Example-ApplyClipByShapePS.cs</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+:::info
+For Linux, MacOS, and other non-Windows operation systems we offer to use our <a href="https://www.nuget.org/packages/Aspose.Page.Drawing" target="_blank" rel="nofollow noopener noreferrer">Aspose.Page.Drawing</a> Nuget package. It uses Aspose.Drawing backend instead of System.Drawing system library.
+
+So import Aspose.Page.Drawing namespace instead of System.Drawing one. In the above code snippet Aspose.Page.Drawing.Rectangle will be used instead of System.Drawing.Rectangle, Aspose.Page.Drawing.Drawing2D.GraphicsPath will be used instead of System.Drawing.Drawing2D.GraphicsPath and so on. Our code examples on GitHub contain all the necessary substitutions.
+:::
+
+:::info
+See working with clips in PS documents in [Java](/java/page/ps/working-with-clips/).
+:::
+
+The result of running this code is appeared as
+
+![Clipping](/net/page/images/691711982fb1057c-Clipping.png)
+
+In the next example, we obtain a font that to clip a blue-filled rectangle with the text's outline.
+
+In order to add a clipping by text to the new <a href="https://reference.aspose.com/page/net/aspose.page.eps/psdocument/" target="_blank" rel="nofollow noopener noreferrer">PsDocument</a> with Aspose.Page for .NET library in this example we do the following steps:
+
+1. Create an output stream for the resulting PS file.
+2. Create a <a href="https://reference.aspose.com/page/net/aspose.page.eps.device/pssaveoptions/" target="_blank" rel="nofollow noopener noreferrer">PsSaveOptions</a> object with default options.
+3. Create a 1-paged PsDocument with an already created output stream and save options.
+4. Create a new graphics state.
+5. Create a font.
+6. Set a clip with text and the font.
+7. Set a paint to the current graphics state of PsDocument.
+8. Fill the rectangle path with the current paint.
+9. Exit from the current graphics state to upper level one.
+10. Translate to the place of the filled rectangle.
+11. Stroke with a dashed line the bounds of the same rectangle above the filled one to show the bounds of the clipped filled rectangle.
+12. Close the page.
+13. Save the document.
+
+```java
+// Demonstrates clipping by text in PS document.
+
+string outputFileName = "ApplyClipByText_outPS.ps";
+
+//Create save options with A4 size
+PsSaveOptions options = new PsSaveOptions();
+
+// Create new 1-paged PS Document
+PsDocument document = new PsDocument(OutputDir + outputFileName, options, false);
+
+//Create graphics path from the rectangle
+GraphicsPath rectanglePath = new GraphicsPath();
+rectanglePath.AddRectangle(new RectangleF(0, 0, 300, 200));
+
+//Save graphics state in order to return back to this state after transformation
+document.WriteGraphicsSave();
+
+//Displace current graphics state on 100 points to the right and 100 points to the bottom.
+document.Translate(100, 100);
+
+Pen pen = new Pen(new SolidBrush(Color.Blue), 2);
+pen.DashStyle = DashStyle.Dash;
+int fontSize = 120;
+System.Drawing.Font font = new System.Drawing.Font("Arial", fontSize, FontStyle.Bold);
+
+//Clip rectangle by text's outline
+document.ClipText("ABC", font, 20, fontSize + 10);
+
+//Set paint in the current graphics state
+document.SetPaint(new SolidBrush(Color.Blue));
+
+document.Fill(rectanglePath);
+
+document.WriteGraphicsRestore();
+
+document.Translate(100, 100);
+
+document.SetStroke(pen);
+//Draw the rectangle in the current graphics state (has no clipping) above clipped rectangle
+document.Draw(rectanglePath);
+
+//Close current page
+document.ClosePage();
+
+//Save the document
+document.Save();
+```
+
+<a href="https://gist.github.com/aspose-com-gists/cab66a968f4ec25cdd2c11e01949b4b4#file-example-applyclipbytextps-cs" target="_blank" rel="nofollow noopener noreferrer">Example-ApplyClipByTextPS.cs</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+:::info
+For Linux, MacOS, and other non-Windows operation systems we offer to use our <a href="https://www.nuget.org/packages/Aspose.Page.Drawing" target="_blank" rel="nofollow noopener noreferrer">Aspose.Page.Drawing</a> Nuget package. It uses Aspose.Drawing backend instead of System.Drawing system library.
+
+So import Aspose.Page.Drawing namespace instead of System.Drawing one. In the above code snippet Aspose.Page.Drawing.Rectangle will be used instead of System.Drawing.Rectangle, Aspose.Page.Drawing.Drawing2D.GraphicsPath will be used instead of System.Drawing.Drawing2D.GraphicsPath and so on. Our code examples on GitHub contain all the necessary substitutions.
+:::
+
+:::info
+See working with clips in PS documents in [Java](/java/page/ps/working-with-clips/).
+:::
+
+The result of running this code is appeared as
+
+![ClippingByText](/net/page/images/5283e40bb7a1833c-ClippingByText.png)
+
+:::info
+You can download examples and data files from <a href="https://github.com/aspose-page/Aspose.Page-for-.NET" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>.
+:::

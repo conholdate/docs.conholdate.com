@@ -1,0 +1,140 @@
+---
+title: "Working with Textures in PostScript | .NET"
+sidebar_label: "Working with Textures in PostScript | .NET"
+sidebar_key: "net-page-ps-working-with-textures"
+sidebar_position: 100
+description: ""
+product: "page"
+platform: "net"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/page/net"
+source_path: "page/net/ps/working-with-textures.html"
+source_commit: ""
+source_sha256: "b63394fcee96c5da5a778cdb76acd4872654799bc33a03f7ced6fe1cb8fa244f"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/page/net/ps/working-with-textures/"
+source_snapshot_sha256: "22e2d3199bc9f1d73014b7e35084815956d1e74723f6fe963c303e2bf2ed08ec"
+---
+
+:::info
+Aspose.Page for .NET is included in Conholdate.Total for .NET.
+:::
+
+
+## Add Texture Tiling Pattern in PS Document {#add-texture-tiling-pattern-in-ps-document}
+
+A texture tiling pattern is an image that is used for filling or drawing objects: shapes or text. If the size of the image is less than the size of the object it is repeated in X and Y directions for covering all necessary areas.
+
+The process of repetition of the image inside graphics objects is called tiling. In order to set paint or stroke in <a href="https://reference.aspose.com/page/net/aspose.page.eps/psdocument/" target="_blank" rel="nofollow noopener noreferrer">PsDocument</a> we must pass an object of **System.Drawing.Brush** class for a painting and an object of **System.Drawing.Pen** for stroking into respective methods.
+
+Aspose.Page for .NET library processes all subclasses of **System.Drawing.Brush** that is offered by the .NET platform. These are **System.Drawing.SolidBrush**, **System.Drawing.TextureBrush**, **System.Drawing.LinearGradientBrush**, **System.Drawing.PathGradientBrush** and **System.Drawing.HatchBrush**. **System.Drawing.Pen** class cannot be extended because it is sealed, but it contains **System.Drawing.Brush** as a property and, thus, Aspose.Page for .NET library can also use a complete set of brushes also for drawing lines and outlining shapes and text.
+
+In order to *paint* graphics objects with a textured pattern in Aspose.Page for .NET library it is enough simply to pass **System.Drawing.TextureBrush** to **SetPaint()** or one of the **FillText()** or **FillAndStrokeText()** methods which accepts **System.Drawing.Brush** as a parameter.
+
+In order to *outline* graphics objects with a textured pattern in Aspose.Page for .NET library you should create new **System.Drawing.Pen** with **System.Drawing.TextureBrush** and pass it to **SetStroke()** or one of the **OutlineText()** or **FillAndStrokeText()** methods which accepts **System.Drawing.Pen** as a parameter.
+
+In the example below we demonstrate how to fill a shape and a text and outline a text with a texture tiling pattern.
+
+Description of steps of working with Texture Pattern and <a href="https://reference.aspose.com/page/net/aspose.page.eps/psdocument/" target="_blank" rel="nofollow noopener noreferrer">PsDocument</a> in the example:
+
+1. Create an output stream for the resulting PS file.
+2. Create <a href="https://reference.aspose.com/page/net/aspose.page.eps.device/pssaveoptions/" target="_blank" rel="nofollow noopener noreferrer">PsSaveOptions</a> object with default options.
+3. Create a 1-paged PsDocument with an already created output stream and save options.
+4. Create a new graphics state and translate it to the necessary position.
+5. Create **System.Drawing.Bitmap** from image file.
+6. Create **System.Drawing.TextureBrush** from the image.
+7. Set the necessary transformation in the texture brush.
+8. Set the texture brush as current paint in the current graphics state of PsDocument.
+9. Create a rectangle path.
+10. Fill the rectangle with the texture brush.
+11. Save current paint as a local variable for future use.
+12. Set the current stroke with a red pen.
+13. Outline the rectangle with a current pen.
+14. Exit from the current graphics state to the upper-level graphics state.
+15. Create **system** font.
+16. Fill and stroke (outline) text. For filling the texture brush is used, and for stroking black pen is used.
+17. Outline the text in the other position with the new **System.Drawing.Pen** created with texture brush as Brush.
+18. Close the page.
+19. Save the document.
+
+```java
+// Paint rectangle and text and outline text with tiled image (texture pattern) in PS document.
+
+string outputFileName = "AddTextureTilingPattern_outPS.ps";
+
+//Create save options with A4 size
+PsSaveOptions options = new PsSaveOptions();
+
+// Create new 1-paged PS Document
+PsDocument document = new PsDocument(OutputDir + outputFileName, options, false);
+
+document.WriteGraphicsSave();
+document.Translate(200, 100);
+
+//Create a Bitmap object from image file
+using (Bitmap image = new Bitmap(DataDir + "TestTexture.bmp"))
+{
+    //Create texture brush from the image
+    TextureBrush brush = new TextureBrush(image, WrapMode.Tile);
+
+    //Add scaling in X direction to the mattern
+    Matrix transform = new Matrix(2, 0, 0, 1, 0, 0);
+    brush.Transform = transform;
+
+    //Set this texture brush as current paint
+    document.SetPaint(brush);
+}
+
+//Create rectangle path
+GraphicsPath path = new GraphicsPath();
+path.AddRectangle(new RectangleF(0, 0, 200, 100));
+
+//Fill rectangle
+document.Fill(path);
+
+//Get current paint
+Brush paint = document.GetPaint();
+
+//Set red stroke
+document.SetStroke(new Pen(new SolidBrush(Color.Red), 2));
+//Stroke the rectangle
+document.Draw(path);
+
+document.WriteGraphicsRestore();
+
+//Fill text with texture pattern                
+System.Drawing.Font font = new System.Drawing.Font("Arial", 96, FontStyle.Bold);
+document.FillAndStrokeText("ABC", font, 200, 300, paint, new Pen(Color.Black, 2));
+
+//Outline text with texture pattern
+document.OutlineText("ABC", font, 200, 400, new Pen(paint, 5));
+
+//Close current page
+document.ClosePage();
+
+//Save the document
+document.Save();
+```
+
+<a href="https://gist.github.com/aspose-com-gists/cab66a968f4ec25cdd2c11e01949b4b4#file-example-addtexturetilingpatternps-cs" target="_blank" rel="nofollow noopener noreferrer">Example-AddTextureTilingPatternPS.cs</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+:::info
+For Linux, MacOS and other non-Windows operation systems we offer to use our <a href="https://www.nuget.org/packages/Aspose.Page.Drawing" target="_blank" rel="nofollow noopener noreferrer">Aspose.Page.Drawing</a> Nuget package. It uses Aspose.Drawing backend instead of System.Drawing system library.
+
+So import Aspose.Page.Drawing namespace instead of System.Drawing one. In the above code snippet Aspose.Page.Drawing.RectangleF will be used instead of System.Drawing.RectangleF, Aspose.Page.Drawing.Drawing2D.GraphicsPath will be used instead of System.Drawing.Drawing2D.GraphicsPath and so on. Our code examples on GitHub contain all the necessary substitutions.
+:::
+
+:::info
+See working with textures in PS documents in [Java](/java/page/ps/working-with-textures/).
+:::
+
+The result of running this code is appeared as
+
+![Add Texture Tiling Pattern](/net/page/images/ee12a896ed07801d-AddTextureTilingPattern.png)
+
+:::info
+You can download examples and data files from <a href="https://github.com/aspose-page/Aspose.Page-for-.NET" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>.
+:::
