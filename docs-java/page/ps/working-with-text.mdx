@@ -1,0 +1,220 @@
+---
+title: "Working with Text in PS file | Java"
+sidebar_label: "Working with Text in PS file | Java"
+sidebar_key: "java-page-ps-working-with-text"
+sidebar_position: 100
+description: ""
+product: "page"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/page/java"
+source_path: "page/java/ps/working-with-text.html"
+source_commit: ""
+source_sha256: "e8affb793b388f0654a20cb9c987f54f3ce106a0cb8b3719310e2d631625c8a4"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/page/java/ps/working-with-text/"
+source_snapshot_sha256: "731c8a5c82f039199910c8ea8aa3e9d4f31228f4d13848a237c57570abc03ccb"
+---
+
+:::info
+Aspose.Page for Java is included in Conholdate.Total for Java.
+:::
+
+
+## Add Text in PS Document {#add-text-in-ps-document}
+
+In this article, we consider how text can be added to a PS document.
+
+Text should be written in a document using a specific font. Fonts can be stored in system folders, in which case we call them **system fonts**, or in custom folders, which are folders where fonts are stored for particular usage. Usually, these fonts are absent from system folders. We call such fonts **custom fonts**. Aspose.Page for Java library offers methods for using both **system** and **custom** fonts.
+
+For using system fonts we just fill or outline a text with native Java's **java.awt.Font**. Numbers in the method's call are the x and y coordinates of the top-left corner of the text.
+
+```java
+document.fillText(str, new java.awt.Font("Times New Roman", java.awt.Font.BOLD, fontSize), 50, 100);
+```
+
+For using custom fonts, first add **custom fonts** folder in PsSaveOptions, then fetch <a href="https://reference.aspose.com/page/java/com.aspose.page.font/drfont/" target="_blank" rel="nofollow noopener noreferrer">com.aspose.page.font.DrFont</a>. And finally fill or outline the text with this DrFont object.
+
+```java
+options.setAdditionalFontsFolders(new String[] { FONTS_FOLDER });
+com.aspose.page.font.DrFont drFont = ExternalFontCache.fetchDrFont("Palatino Linotype", fontSize, Font.PLAIN);
+document.fillText(str, drFont, 50, 100);
+```
+
+Another option is working with text that also belongs to a font. The font that is used to print text in the PostScript document can be embedded in this file or not embedded. In the first case, the text will always be rendered in any PostScript viewer or editor because it always lies with the text. In the second case, we should expect that the used font exists in system folders on the target host. If the used font doesn't exist, the PostScript interpreter can throw an error.
+
+The third option is also about a font because a font is the main thing in adding text. A font used for filling or drawing (or maybe clipping) a text can be embedded in a PS file in various forms. Now TrueType and Type3 font types in embedding are supported.
+
+The fourth option is the possibility to write the glyphs of the text with assigned advances (widths). It allows adding some artistry to the text.
+
+In the example below we demonstrate the usage of various methods of adding text in a PS document with Aspose.Page for Java library.
+
+An algorithm for adding text in a new PS document includes the following steps:
+
+1. Create an output stream for the resulting PS file.
+2. Create a <a href="https://reference.aspose.com/page/java/com.aspose.eps.device/pssaveoptions/" target="_blank" rel="nofollow noopener noreferrer">PsSaveOptions</a> object. If we use a custom font, we add custom fonts folder(s) in the save options.
+3. Create a <a href="https://reference.aspose.com/page/java/com.aspose.eps/psdocument/" target="_blank" rel="nofollow noopener noreferrer">PsDocument</a> object with the already created output stream and save options.
+4. Create the necessary font, **system** or **custom**.
+5. Fill or outline the text with the created font. Here we can assign **java.awt.Paint** or **java.awt.Stroke** depending on whether we fill or draw the text. Or we can fill and outline the text in one method. If we use a method without **java.awt.Paint** or **java.awt.Stroke**, the text will be filled or outlined with the current paint/stroke in the current graphics state.
+6. Close the page.
+7. Save the document.
+
+We split the example code into little code snippets to separate the initial preparation for the PS document, the use of every method for adding text, and the completion of the document.
+
+In this piece of code, we create an output stream and PsSaveOptions, add a custom fonts folder for using the custom font in the code, create a PsDocument object, set common for all methods text as a string variable, and create fontSize variable that is also used in every used method.
+
+```java
+//Create output stream for PostScript document
+FileOutputStream outPsStream = new FileOutputStream(dataDir + "AddText_outPS.ps");
+//Create save options with A4 size
+PsSaveOptions options = new PsSaveOptions();
+// Set custom fonts folder. It will be added to system fonts folders for finding needed fonts.
+options.setAdditionalFontsFolders(new String[] { FONTS_FOLDER });
+//A text to write to the PS file
+String str = "ABCDEFGHIJKLMNO";
+int fontSize = 48;
+
+// Create a new 1-paged PS Document
+PsDocument document = new PsDocument(outPsStream, options, false);
+```
+
+Here we demonstrate the usage of **system font** for filling the text with the current color of the graphics state (that is black) and with the new **SolidBrush**.
+
+```java
+//////////////////////////////////////Using system font (located in system fonts folders) for filling text //////////////////
+Font font = new Font("Times New Roman", Font.BOLD, fontSize);
+//Fill text with default or already defined color. In the given case it is black.
+document.fillText(str, font, 50, 100);
+//Fill text with Blue color.
+document.fillText(str, font, 50, 150, Color.BLUE);
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+```
+
+The result
+
+![Add Text image1](/java/page/images/fd6311d9920de759-AddText1.png) ![Add Text image2](/java/page/images/9ab2c40f3c216919-AddText2.png)
+
+Now we fill the text with the **custom font**.
+
+```java
+//////////////////////////////////////Using custom font (located in custom fonts folders) for filling text /////////////////
+DrFont drFont = ExternalFontCache.fetchDrFont("Palatino Linotype", fontSize, Font.PLAIN);
+//Fill text with default or already defined color. In the given case it is black.
+document.fillText(str, drFont, 50, 200);
+//Fill text with Blue color.
+document.fillText(str, drFont, 50, 250, Color.BLUE);
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+```
+
+The result
+
+![Add Text image3](/java/page/images/003aea26e8dde5be-AddText3.png) ![Add Text image4](/java/page/images/3f673a9d031c3da3-AddText4.png)
+
+Here we demonstrate the usage of **system font** for outlining the text with the current stroke of graphics state (that is black) and with the new **Stroke**.
+
+```java
+//Create a stroke with a width of 2 points.
+Stroke stroke = new BasicStroke(2);
+//Create stroke's blue-violet color
+Color strokeColor = new Color(138, 43, 226);
+
+//////////////////////////////////////Using system font (located in system fonts folders) for outlining text ////////////////
+//Outline text with default or already defined pen. In the given case it is a black colored 1-point width pen.
+document.outlineText(str, font, 50, 300);
+
+//Outline text with blue-violet colored 2-point width pen.
+document.outlineText(str, font, 50, 350, strokeColor, stroke);
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+```
+
+The result
+
+![Add Text image5](/java/page/images/23e5484f81e20c19-AddText5.png) ![Add Text image6](/java/page/images/b1e1e4e093ae4995-AddText6.png)
+
+Now we outline the text with the **custom font**.
+
+```java
+//////////////////////////////////////Using custom font (located in custom fonts folders) for outlining text /////////////////
+//Outline text with default or already defined pen. In the given case it is a black colored 1-point width pen.
+document.outlineText(str, drFont, 50, 450);
+//Outline text with blue-violet colored 2-point width pen.
+document.outlineText(str, drFont, 50, 500, strokeColor, stroke);
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+```
+
+The result
+
+![Add Text image8](/java/page/images/7cf10cf87bf521fd-AddText8.png) ![Add Text image9](/java/page/images/1883dacefdc2f36e-AddText9.png)
+
+Here we demonstrate the usage of the **system font** for filling and outlining the text with new **SolidBrush** and **Pen**.
+
+```java
+//Fill text with orange color and stroke with blue-violet 2-point width pen.
+document.fillAndStrokeText(str, font, 50, 400, Color.YELLOW, strokeColor, stroke);
+```
+
+The result
+
+![Add Text image7](/java/page/images/d3490a7c0d1e6251-AddText7.png)
+
+Now we fill and outline the text with the **custom font**.
+
+```java
+//Fill the text with orange color and stroke with blue 2-point width pen.
+document.fillAndStrokeText(str, drFont, 50, 550, Color.ORANGE, Color.BLUE, stroke);
+```
+
+The result
+
+![Add Text image10](/java/page/images/d10b5d77abaf491c-AddText10.png)
+
+Finally, we fill the text by assigning glyphs widths. The number of widths must be equal to the number of glyphs.
+
+```java
+    //Glyphs widths
+    float[] widths = new float[] { 87, 87, 87, 87, 34, 87, 87 };    
+    //Fill ASCII text using assigning glyphs widths.
+    document.fillText("BAMBOOK", widths, drFont, 50, 600, Color.BLUE);
+    
+    //Glyphs widths
+    widths = new float[] { 87, 34, 87, 87, 87, 87, 87 };
+    //Fill Unicode text using assigning glyphs widths.
+    document.fillText("ЗООПАРК", widths, drFont, 50, 650, Color.ORANGE);
+```
+
+The result
+
+![Add Text image11](/java/page/images/fed775421f36aeb6-AddText11.png)
+
+Close the current page, save the document.
+
+```java
+//Close the current page
+document.closePage();
+
+//Save the document
+document.save();
+```
+
+:::info
+See working with a text in PS documents in <a href="https://docs.aspose.com/page/net/ps/working-with-text/" target="_blank" rel="nofollow noopener noreferrer">.NET</a>.
+:::
+
+In the example above, the fonts used are embedded in the PostScript file as TrueType fonts, because it is the default behavior of saving fonts in the PsDocument class. If you need to change this behavior, please use <a href="https://reference.aspose.com/page/net/aspose.page.eps.device/pssaveoptions/" target="_blank" rel="nofollow noopener noreferrer">PsSaveOptions</a> like the following:
+
+```java
+//Do not embed used fonts.
+options.setEmbedFonts(false);
+```
+
+```java
+//Embed used fonts as Type3 fonts.
+options.setEmbedFontsAs(FontConstants.EMBED_FONTS_TYPE3);
+```
+
+:::info
+You can download examples and data files from <a href="https://github.com/aspose-page/Aspose.Page-for-Java" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>.
+:::

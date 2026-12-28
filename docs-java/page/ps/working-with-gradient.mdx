@@ -1,0 +1,350 @@
+---
+title: "Working with Gradient in PS file | Java"
+sidebar_label: "Working with Gradient in PS file | Java"
+sidebar_key: "java-page-ps-working-with-gradient"
+sidebar_position: 100
+description: ""
+product: "page"
+platform: "java"
+total_version: "current"
+included_product_version: "current"
+version: "current"
+source_repo: "docs.aspose.com/page/java"
+source_path: "page/java/ps/working-with-gradient.html"
+source_commit: ""
+source_sha256: "ee2bf1902710edf241c151c7042ec0e5c4febe9d14b22195d9663238f70fc30e"
+vendor: "aspose"
+source_type: "remote-html"
+source_url: "https://docs.aspose.com/page/java/ps/working-with-gradient/"
+source_snapshot_sha256: "1d6935a80f4b0cdd20983b8add084f40c475862cd72a32da756d4c0b720dcf43"
+---
+
+:::info
+Aspose.Page for Java is included in Conholdate.Total for Java.
+:::
+
+
+## Add Gradient in PS Document {#add-gradient-in-ps-document}
+
+In this article, we consider the ways a gradient can be used in PS documents.
+
+The gradient is a smooth transition of one color to another. It is used for making the drawn pictures more realistic. As a gradient is a kind of paint, it is expected that in Java it is implemented as a subclass of **java.awt.Paint**. Actually, the Java platform has two such paints:
+
+- **java.awt.LinearGradientPaint**
+- **java.awt.RadialGradientPaint**
+
+There is also **java.awt.GradientPaint**, but it is just a particular case of **java.awt.LinearGradientPaint**.
+
+In order to set a paint or a stroke in <a href="https://reference.aspose.com/page/java/com.aspose.eps/psdocument/" target="_blank" rel="nofollow noopener noreferrer">PsDocument</a>, we must pass an object of the **java.awt.Paint** class for a painting and an object of **java.awt.Stroke** for stroking into the respective methods. The Aspose.Page for Java library processes all important classes implementing **java.awt.Paint** that are offered by the Java platform. These are **java.awt.Color**, **java.awt.TexturePaint**, **java.awt.LinearGradientPaint**, and **java.awt.RadialGradientPaint**. The stroke color in Java is assigned separately from stroke properties in the **java.awt.Stroke** object, again using **java.awt.Paint**. Thus, the Aspose.Page for Java library can also use a complete set of paint's implementations for drawing lines and outlining shapes and text.
+
+In order to *paint* graphics objects with a gradient in the Aspose.Page for Java library, it is necessary to create **java.awt.LinearGradientPaint** or **java.awt.RadialGradientPaint** and pass it into **setPaint()** or one of the **fillText()** or **fillAndStrokeText()** methods which accept **java.awt.Paint** as a parameter.
+
+In order to *outline* graphics objects with a gradient in the Aspose.Page for Java library, one should pass **java.awt.LinearGradientPaint** or **java.awt.RadialGradientPaint** also into **setPaint()** or one of the **outlineText()** or **fillAndStrokeText()** methods which accepts stroke paint as a parameter.
+
+In the example below we demonstrate how to fill a shape and a text and outline the text with a gradient.
+
+An algorithm for *painting* graphics objects with a gradient in a new PS document includes the following steps:
+
+1. Create an output stream for the resulting PS file.
+2. Create <a href="https://reference.aspose.com/page/java/com.aspose.eps.device/pssaveoptions/" target="_blank" rel="nofollow noopener noreferrer">PsSaveOptions</a>.
+3. Create <a href="https://reference.aspose.com/page/java/com.aspose.eps/psdocument/" target="_blank" rel="nofollow noopener noreferrer">PsDocument</a> with the already created output stream and save options.
+4. Create the necessary graphics path or font depending on what object we are going to fill or outline.
+5. Create an object of **java.awt.LinearGradientPaint** or **java.awt.RadialGradientPaint** depending on the desired form of a gradient.
+6. Set the necessary transformation on this brush.
+7. Set the gradient brush as the current paint in PsDocument.
+8. Fill the graphics path with the current paint or fill a text. If we use one of the methods for filling the text that accepts **java.awt.Paint** as a parameter, the previous point can be ignored.
+9. Close the page.
+10. Save the document.
+
+If we need *stroking (outlining)* graphics objects with a gradient, instead of the last 4 points, the following will be used:
+
+8. Set the gradient as the current paint in PsDocument.
+9. Create the **java.awt.Stroke** object.
+10. Set this stroke as the current stroke in PsDocument.
+11. Outline the graphics path with the current stroke or outline the text. If we use one of the methods for outlining the text that accepts **java.awt.Stroke** as a parameter, the previous point can be ignored.
+12. Close the page.
+13. Save the document.
+
+We offer 5 separate code snippets that demonstrate a usage of different gradients.
+
+In this code snippet we create horizontal linear gradient from two colors, fill a rectangle, fill a text, outline a text with this gradient.
+
+```java
+// Paint rectangle and text and draw text with horizontal gradient fill in PS document.
+
+String outputFileName = "HorizontalGradient_outPS.ps";
+
+//Create save options with A4 size
+PsSaveOptions options = new PsSaveOptions();
+
+// Create new 1-paged PS Document
+PsDocument document = new PsDocument(getOutputDir() + outputFileName, options, false);
+
+float offsetX = 200;
+float offsetY = 100;
+float width = 200;
+float height = 100;
+
+//Create graphics path from the first rectangle
+java.awt.geom.GeneralPath path = new java.awt.geom.GeneralPath();
+path.append(new Rectangle2D.Float(offsetX, offsetY, width, height), false);
+
+//Create linear gradient brush with rectangle as a bounds, start and end colors and transformation matrix
+LinearGradientPaint paint = new LinearGradientPaint(new Point2D.Float(0, 0), new Point2D.Float(200, 100),
+		new float [] {0, 1}, new Color [] {new Color(0, 0, 0, 150), new Color(40, 128, 70, 50)},
+		MultipleGradientPaint.CycleMethod.NO_CYCLE, MultipleGradientPaint.ColorSpaceType.SRGB,
+		new AffineTransform(width, 0, 0, height, offsetX, offsetY));
+
+//Set paint
+document.setPaint(paint);
+
+//Fill the rectangle
+document.fill(path);
+
+//Fill text with gradient
+java.awt.Font font = new java.awt.Font("Arial", java.awt.Font.BOLD, 96);
+document.fillAndStrokeText("ABC", font, 200, 300, paint, Color.BLACK, new java.awt.BasicStroke(2));
+
+//Set current stroke
+document.setStroke(new java.awt.BasicStroke(5));
+//Outline text with gradient
+document.outlineText("ABC", font, 200, 400);
+
+//Close current page
+document.closePage();
+
+//Save the document
+document.save();
+```
+
+<a href="https://gist.github.com/aspose-com-gists/a81cfbc03d64cc05bcb10629f8db2ce0#file-example-addhorizontalgradientps-java" target="_blank" rel="nofollow noopener noreferrer">Example-AddHorizontalGradientPS.java</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+The result of running this code is appeared as
+
+![Horizontal Gradient](/java/page/images/fb22ff0612523803-HorizontalGradient.png)
+
+In this code snippet we create a vertical linear gradient from 5 colors and fill a rectangle with this gradient.
+
+```java
+// Paint rectangle with vertical gradient fill in PS document.
+
+String outputFileName = "VerticalGradient_outPS.ps";
+
+//Create save options with A4 size
+PsSaveOptions options = new PsSaveOptions();
+
+// Create new 1-paged PS Document
+PsDocument document = new PsDocument(getOutputDir() + outputFileName, options, false);
+
+float offsetX = 200;
+float offsetY = 100;
+float width = 200;
+float height = 100;
+
+//Create graphics path from the first rectangle
+java.awt.geom.GeneralPath path = new java.awt.geom.GeneralPath();
+path.append(new Rectangle2D.Float(offsetX, offsetY, width, height), false);
+
+//Create an array of interpolation colors
+Color[] colors = { Color.RED, Color.GREEN, Color.BLUE, Color.ORANGE, new Color(107, 142, 35) }; // DarkOliveGreen
+float[] positions = { 0.0f, 0.1873f, 0.492f, 0.734f, 1.0f };
+
+//Create the gradient transform. Scale components in the transform must be equal to width and heigh of the rectangle.
+//Translation components are offsets of the rectangle.
+AffineTransform transform = new AffineTransform(width, 0, 0, height, offsetX, offsetY);
+//Rotate the gradient on 90 degrees around an origin
+transform.rotate(Math.toRadians(90));
+
+//Create vertical linear gradient paint.
+LinearGradientPaint paint = new LinearGradientPaint(new Point2D.Float(0, 0), new Point2D.Float(200, 100),
+		positions, colors, MultipleGradientPaint.CycleMethod.NO_CYCLE, MultipleGradientPaint.ColorSpaceType.SRGB,
+		transform);
+
+//Set paint
+document.setPaint(paint);
+
+//Fill the rectangle
+document.fill(path);
+
+//Close current page
+document.closePage();
+
+//Save the document
+document.save();
+```
+
+<a href="https://gist.github.com/aspose-com-gists/a81cfbc03d64cc05bcb10629f8db2ce0#file-example-addverticalgradientps-java" target="_blank" rel="nofollow noopener noreferrer">Example-AddVerticalGradientPS.java</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+Here comes the result
+
+![Vertical Gradient](/java/page/images/2edb386b54b854f6-VerticalGradient.png)
+
+In this code snippet we create a diagonal linear gradient from 2 colors and fill a rectangle with this gradient.
+
+```java
+// Paint rectangle with diagonal gradient fill in PS document.
+
+String outputFileName = "DiagonalGradient_outPS.ps";
+
+//Create save options with A4 size
+PsSaveOptions options = new PsSaveOptions();
+
+// Create new 1-paged PS Document
+PsDocument document = new PsDocument(getOutputDir() + outputFileName, options, false);
+
+float offsetX = 200;
+float offsetY = 100;
+float width = 200;
+float height = 100;
+
+//Create graphics path from the first rectangle
+java.awt.geom.GeneralPath path = new java.awt.geom.GeneralPath();
+path.append(new Rectangle2D.Float(offsetX, offsetY, width, height), false);
+
+//Create the gradient transform. Scale components in the transform must be equal to width and heigh of the rectangle.
+//Translation components are offsets of the rectangle.
+AffineTransform transform = new AffineTransform(200, 0, 0, 100, 200, 100);
+//Rotate gradient, than scale and translate to get visible color transition in required rectangle
+transform.rotate(-45 * (Math.PI / 180));
+float hypotenuse = (float) Math.sqrt(200 * 200 + 100 * 100);
+float ratio = hypotenuse / 200;
+transform.scale(-ratio, 1);
+transform.translate(100 / transform.getScaleX(), 0);
+
+//Create diagonal linear gradient paint.
+LinearGradientPaint paint = new LinearGradientPaint(new Point2D.Float(0, 0), new Point2D.Float(200, 100),
+		new float [] {0, 1}, new Color [] {Color.RED, Color.BLUE}, MultipleGradientPaint.CycleMethod.NO_CYCLE,
+		MultipleGradientPaint.ColorSpaceType.SRGB, transform);
+
+//Set paint
+document.setPaint(paint);
+
+//Fill the rectangle
+document.fill(path);
+
+//Close current page
+document.closePage();
+
+//Save the document
+document.save();
+```
+
+<a href="https://gist.github.com/aspose-com-gists/a81cfbc03d64cc05bcb10629f8db2ce0#file-example-adddiagonalgradientps-java" target="_blank" rel="nofollow noopener noreferrer">Example-AddDiagonalGradientPS.java</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+Here comes the result
+
+![Diagonal Gradient](/java/page/images/62da662b251ccf2e-DiagonaGradient.png)
+
+In this code snippet we create a radial gradient from 2 colors and fill a circle with this gradient.
+
+```java
+// Paint rectangle with radial gradient fill in PS document.
+
+String outputFileName = "RadialGradient1_outPS.ps";
+
+//Create save options with A4 size
+PsSaveOptions options = new PsSaveOptions();
+
+// Create new 1-paged PS Document
+PsDocument document = new PsDocument(getOutputDir() + outputFileName, options, false);
+
+float offsetX = 200;
+float offsetY = 100;
+float width = 200;
+float height = 100;
+
+//Create a circle
+Ellipse2D.Float circle = new Ellipse2D.Float(offsetX, offsetY, width, height);
+
+//Create arrays of colors and fractions for the gradient.
+Color[] colors = { Color.WHITE, Color.WHITE, Color.BLUE };
+float[] fractions = { 0.0f, 0.2f, 1.0f };
+
+//Create horizontal linear gradient paint. Scale components in the transform must be equal to width and heigh of the rectangle.
+//Translation components are offsets of the rectangle.
+AffineTransform transform = new AffineTransform(width, 0, 0, height, offsetX, offsetY);
+
+//Create radial linear gradient paint.
+RadialGradientPaint paint = new RadialGradientPaint(new Point2D.Float(64, 64), 68, new Point2D.Float(24, 24),
+		fractions, colors, MultipleGradientPaint.CycleMethod.NO_CYCLE, MultipleGradientPaint.ColorSpaceType.SRGB,
+		transform);
+
+//Set paint
+document.setPaint(paint);
+
+//Fill the rectangle
+document.fill(circle);
+
+//Close current page
+document.closePage();
+
+//Save the document
+document.save();
+```
+
+<a href="https://gist.github.com/aspose-com-gists/a81cfbc03d64cc05bcb10629f8db2ce0#file-example-addradialgradientps1-java" target="_blank" rel="nofollow noopener noreferrer">Example-AddRadialGradientPS1.java</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+The result
+
+![Radial Gradient imag1](/java/page/images/7562ae6d0315d5c6-RadialGradient1.png)
+
+In this code snippet we create a radial gradient from 6 colors and fill a rectangle with this gradient.
+
+```java
+// Paint rectangle with radial gradient fill in PS document.
+
+String outputFileName = "RadialGradient2_outPS.ps";
+
+//Create save options with A4 size
+PsSaveOptions options = new PsSaveOptions();
+
+// Create new 1-paged PS Document
+PsDocument document = new PsDocument(getOutputDir() + outputFileName, options, false);
+
+float offsetX = 200;
+float offsetY = 100;
+float width = 200;
+float height = 100;
+
+//Create a rectangle
+Rectangle2D.Float rectangle = new Rectangle2D.Float(offsetX, offsetY, width, height);
+
+//Create arrays of colors and fractions for the gradient.
+Color[] colors = { Color.GREEN, Color.BLUE, Color.BLACK, Color.YELLOW, new Color(245, 245, 220), Color.RED };
+float[] fractions = { 0.0f, 0.2f, 0.3f, 0.4f, 0.9f, 1.0f };
+
+//Create horizontal linear gradient paint. Scale components in the transform must be equal to width and heigh of the rectangle.
+//Translation components are offsets of the rectangle.
+AffineTransform transform = new AffineTransform(width, 0, 0, height, offsetX, offsetY);
+
+//Create radial gradient paint.
+RadialGradientPaint paint = new RadialGradientPaint(new Point2D.Float(300, 200), 100, new Point2D.Float(300, 200),
+		fractions, colors, MultipleGradientPaint.CycleMethod.NO_CYCLE, MultipleGradientPaint.ColorSpaceType.SRGB,
+		transform);
+
+//Set paint
+document.setPaint(paint);
+
+//Fill the rectangle
+document.fill(rectangle);
+
+//Close current page
+document.closePage();
+
+//Save the document
+document.save();
+```
+
+<a href="https://gist.github.com/aspose-com-gists/a81cfbc03d64cc05bcb10629f8db2ce0#file-example-addradialgradientps2-java" target="_blank" rel="nofollow noopener noreferrer">Example-AddRadialGradientPS2.java</a> hosted with ❤ by <a href="https://github.com/" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>
+
+The result
+
+![Radial Gradient image 2](/java/page/images/a5dea286daaceec3-RadialGradient2.png)
+
+:::info
+See working with gradient in PS documents in <a href="https://docs.aspose.com/page/net/ps/working-with-gradient/" target="_blank" rel="nofollow noopener noreferrer">.NET</a>.
+:::
+
+:::info
+You can download examples and data files from <a href="https://github.com/aspose-page/Aspose.Page-for-Java" target="_blank" rel="nofollow noopener noreferrer">GitHub</a>.
+:::
